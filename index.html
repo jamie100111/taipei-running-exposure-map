@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台北市路跑路線環境暴露地圖｜健康資訊管理專案</title>
+  <link href="https://api.mapbox.com/mapbox-gl-js/v3.7.0/mapbox-gl.css" rel="stylesheet" />
+  <script src="https://api.mapbox.com/mapbox-gl-js/v3.7.0/mapbox-gl.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --card: #1e293b;
+      --card-hover: #26354d;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --low: #22c55e;
+      --mid: #eab308;
+      --high: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+    }
+    /* Sidebar */
+    .sidebar {
+      width: 390px;
+      min-width: 340px;
+      height: 100vh;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+    }
+    .header {
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    }
+    .header h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: #ffffff;
+    }
+    .header p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 6px;
+    }
+    .btn-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .seg-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 6px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+    .seg-btn:hover { background: var(--card-hover); }
+    .seg-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: #7dd3fc;
+    }
+
+    /* Route cards */
+    .route-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .route-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .route-card:hover { background: var(--card-hover); }
+    .route-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+      background: #1a273d;
+    }
+    .route-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .route-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.35;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-low { background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.4); }
+    .badge-mid { background: rgba(234, 179, 8, 0.18); color: #facc15; border: 1px solid rgba(234,179,8,0.4); }
+    .badge-high { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
+    .route-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    .stat-item span { display: block; font-size: 11px; color: var(--muted); }
+    .stat-item strong { font-size: 13px; color: #f1f5f9; }
+
+    /* Toggle row */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 38px;
+      height: 20px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #475569; transition: .2s; border-radius: 20px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px;
+      background-color: white; transition: .2s; border-radius: 50%;
+    }
+    input:checked + .slider { background-color: var(--accent); }
+    input:checked + .slider:before { transform: translateX(18px); }
+
+    /* Legend */
+    .legend-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .legend-bar {
+      height: 10px;
+      border-radius: 5px;
+      background: linear-gradient(90deg, #22c55e 0%, #eab308 45%, #f97316 75%, #ef4444 100%);
+      margin: 6px 0 4px;
+    }
+    .legend-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .footer-actions {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .gov-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .gov-btn:hover { border-color: var(--accent); color: #7dd3fc; }
+
+    /* Map + Bottom Profile */
+    .main-area {
+      flex: 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    #map {
+      flex: 1;
+      width: 100%;
+    }
+    .profile-panel {
+      height: 185px;
+      background: rgba(17, 24, 39, 0.96);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px 8px;
+      display: flex;
+      flex-direction: column;
+    }
+    .profile-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .profile-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .profile-hover-info {
+      font-size: 12px;
+      color: #7dd3fc;
+      font-weight: 600;
+    }
+    #profile-svg {
+      width: 100%;
+      height: 135px;
+      overflow: visible;
+    }
+
+    /* Mapbox Popup override */
+    .mapboxgl-popup-content {
+      background: #0f172a !important;
+      color: #f8fafc !important;
+      border: 1px solid #334155 !important;
+      border-radius: 8px !important;
+      padding: 10px 12px !important;
+      font-family: "Microsoft JhengHei", sans-serif;
+      font-size: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45) !important;
+    }
+    .mapboxgl-popup-tip {
+      border-top-color: #0f172a !important;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      width: 520px;
+      max-width: 92vw;
+      padding: 20px;
+      color: #e2e8f0;
+      line-height: 1.6;
+    }
+    .modal h2 { font-size: 16px; margin-bottom: 10px; color: #fff; }
+    .modal p, .modal li { font-size: 13px; color: #cbd5e1; margin-bottom: 6px; }
+    .modal ul { padding-left: 18px; margin-bottom: 12px; }
+    .modal-close {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      float: right;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="header">
+      <h1>台北市路跑路線環境暴露地圖</h1>
+      <p>健康資訊管理專案｜微型感測器 × 100m 路線分段風險</p>
+    </div>
+
+    <div class="scroll-area">
+      <div>
+        <div class="section-title">1. 暴露指標切換</div>
+        <div class="btn-group" id="metric-buttons">
+          <button class="seg-btn active" data-metric="pm25">PM2.5 空品</button>
+          <button class="seg-btn" data-metric="heatIndex">熱指數體感</button>
+          <button class="seg-btn" data-metric="score">綜合暴露分</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">2. 路跑時段比較</div>
+        <div class="btn-group" id="time-buttons">
+          <button class="seg-btn active" data-time="06:00">06:00 晨跑</button>
+          <button class="seg-btn" data-time="12:00">12:00 午跑</button>
+          <button class="seg-btn" data-time="18:00">18:00 夜跑</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">3. 三條 5K 路線比較（點擊聚焦）</div>
+        <div class="route-list" id="route-list"></div>
+      </div>
+
+      <div class="toggle-row">
+        <span>顯示台北市微型感測器（AirBox）</span>
+        <label class="switch">
+          <input type="checkbox" id="toggle-sensors" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="legend-box">
+        <div class="section-title" id="legend-title">風險色階：PM2.5 (μg/m³)</div>
+        <div class="legend-bar"></div>
+        <div class="legend-labels" id="legend-labels">
+          <span>低 (≤10)</span>
+          <span>中 (20)</span>
+          <span>偏高 (30)</span>
+          <span>高 (≥40)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-actions">
+      <span id="snapshot-time">資料載入中...</span>
+      <button class="gov-btn" id="open-gov-modal">資料治理與限制</button>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <div id="map"></div>
+    <section class="profile-panel">
+      <div class="profile-header">
+        <div class="profile-title" id="profile-title">里程暴露剖面圖（滑鼠移至曲線可連動地圖路段）</div>
+        <div class="profile-hover-info" id="profile-hover-info">將游標移至下方折線圖查看各段數據</div>
+      </div>
+      <svg id="profile-svg"></svg>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="gov-modal">
+    <div class="modal">
+      <h2>資料治理、來源與研究限制說明</h2>
+      <ul id="gov-details"></ul>
+      <p style="font-size: 12px; color: #94a3b8;">
+        ※ 免責聲明：本系統採用開放微型感測器之空間內插結果，僅供跑者進行不同路線與時段之「相對環境風險比較參考」，不代表國家級法定監測數值或醫療診斷依據。
+      </p>
+      <button class="modal-close" id="close-gov-modal">關閉</button>
+    </div>
+  </div>
+
+  <script>
+    mapboxgl.accessToken = 'pk.eyJ1IjoiamFtaWUxMDAxMTEiLCJhIjoiY213a2Y1cnZvMGNtaTJ5cTE3ejI4eXZhaSJ9.jSgMjmhXNoOOZK75gQztHg';
+    const STYLE_PROD = 'mapbox://styles/jamie100111/cmwqeg7ak001201r51i2t92r0';
+    const STYLE_DRAFT = 'mapbox://styles/jamie100111/cmwqeg7ak001201r51i2t92r0/draft';
+
+    let exposureData = null;
+    let currentMetric = 'pm25';
+    let currentTime = '06:00';
+    let selectedRouteId = 'city-landmark';
+    let hoverMarker = null;
+
+    const metricConfig = {
+      pm25: {
+        label: 'PM2.5 (μg/m³)',
+        unit: 'μg/m³',
+        stops: [5, '#22c55e', 15, '#eab308', 25, '#f97316', 38, '#ef4444'],
+        legend: ['低 (≤5)', '普通 (15)', '偏高 (25)', '高 (≥38)'],
+        min: 0, max: 40
+      },
+      heatIndex: {
+        label: '熱指數 (°C)',
+        unit: '°C',
+        stops: [22, '#22c55e', 27, '#eab308', 31, '#f97316', 35, '#ef4444'],
+        legend: ['舒適 (≤22)', '注意 (27)', '警戒 (31)', '危險 (≥35)'],
+        min: 18, max: 38
+      },
+      score: {
+        label: '綜合暴露分數 (0-100)',
+        unit: '分',
+        stops: [20, '#22c55e', 40, '#eab308', 65, '#f97316', 85, '#ef4444'],
+        legend: ['低風險 (≤20)', '中低 (40)', '中高 (65)', '高風險 (≥85)'],
+        min: 0, max: 100
+      }
+    };
+
+    const map = new mapboxgl.Map({
+      container: 'map',
+      style: STYLE_PROD,
+      center: [121.524, 25.032],
+      zoom: 13.3,
+      pitch: 15
+    });
+
+    map.addControl(new mapboxgl.NavigationControl(), 'top-right');
+
+    let styleFallbackTried = false;
+    map.on('error', (e) => {
+      if (!styleFallbackTried && e && e.error && String(e.error.message || '').includes('style')) {
+        styleFallbackTried = true;
+        map.setStyle(STYLE_DRAFT);
+      }
+    });
+
+    const popup = new mapboxgl.Popup({ closeButton: false, closeOnClick: false });
+
+    async function init() {
+      const resp = await fetch('./data/exposure_data.json');
+      exposureData = await resp.json();
+
+      document.getElementById('snapshot-time').textContent = '快照：' + exposureData.metadata.generatedAt.slice(0, 16);
+      populateGovernanceModal();
+      renderRouteCards();
+
+      if (map.isStyleLoaded()) {
+        setupMapLayers();
+      } else {
+        map.on('load', setupMapLayers);
+      }
+    }
+
+    function populateGovernanceModal() {
+      const g = exposureData.metadata.governance;
+      const ul = document.getElementById('gov-details');
+      ul.innerHTML = `
+        <li><strong>感測器來源：</strong>${exposureData.metadata.sensorSource}</li>
+        <li><strong>路線幾何來源：</strong>${exposureData.metadata.routeSource}</li>
+        <li><strong>資料品質清洗統計：</strong>台北市原始抓取 ${g.taipeiRawSensors} 站 → 有效 PM2.5 感測器 ${g.validPmSensors} 站（剔除 ${g.droppedPmOutliers} 筆離群值）、有效溫濕度 ${g.validTempRhSensors} 站（剔除溫度異常 ${g.droppedTempOutliers} 筆、飽和濕度 ${g.droppedRhOutliers} 筆）。</li>
+        <li><strong>時段情境說明：</strong>${exposureData.metadata.scenarioNote}</li>
+        <li><strong>方法限制：</strong>${g.note}</li>
+      `;
+    }
+
+    function getBadgeClass(risk) {
+      if (risk === '低風險') return 'badge-low';
+      if (risk === '中風險') return 'badge-mid';
+      return 'badge-high';
+    }
+
+    function renderRouteCards() {
+      const container = document.getElementById('route-list');
+      container.innerHTML = '';
+
+      exposureData.routes.forEach(r => {
+        const sum = r.scenarios[currentTime].summary;
+        const card = document.createElement('div');
+        card.className = 'route-card' + (r.id === selectedRouteId ? ' active' : '');
+        card.innerHTML = `
+          <div class="route-top">
+            <div class="route-name">${r.name}</div>
+            <span class="badge ${getBadgeClass(sum.riskLevel)}">${sum.riskLevel}</span>
+          </div>
+          <div class="route-stats">
+            <div class="stat-item"><span>里程</span><strong>${r.distanceKm} km</strong></div>
+            <div class="stat-item"><span>平均 PM2.5</span><strong>${sum.avgPm25} μg/m³</strong></div>
+            <div class="stat-item"><span>平均熱指數</span><strong>${sum.avgHeatIndex} °C</strong></div>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          selectedRouteId = r.id;
+          renderRouteCards();
+          updateMapData();
+          renderProfileChart();
+          flyToRoute(r);
+        });
+        container.appendChild(card);
+      });
+    }
+
+    function flyToRoute(route) {
+      const features = route.scenarios[currentTime].geojson.features;
+      const bounds = new mapboxgl.LngLatBounds();
+      features.forEach(f => f.geometry.coordinates.forEach(c => bounds.extend(c)));
+      map.fitBounds(bounds, { padding: { top: 50, bottom: 50, left: 60, right: 60 }, duration: 750 });
+    }
+
+    function getCombinedFeatures() {
+      const allFeatures = [];
+      exposureData.routes.forEach(r => {
+        const feats = r.scenarios[currentTime].geojson.features;
+        feats.forEach(f => {
+          allFeatures.push({
+            ...f,
+            properties: {
+              ...f.properties,
+              isSelected: r.id === selectedRouteId ? 1 : 0
+            }
+          });
+        });
+      });
+      return { type: 'FeatureCollection', features: allFeatures };
+    }
+
+    function setupMapLayers() {
+      map.addSource('routes-src', {
+        type: 'geojson',
+        data: getCombinedFeatures()
+      });
+
+      map.addSource('sensors-src', {
+        type: 'geojson',
+        data: exposureData.sensors
+      });
+
+      map.addSource('highlight-seg-src', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] }
+      });
+
+      // Unselected routes casing/dimmed
+      map.addLayer({
+        id: 'routes-line-dim',
+        type: 'line',
+        source: 'routes-src',
+        filter: ['==', ['get', 'isSelected'], 0],
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: {
+          'line-width': 4,
+          'line-opacity': 0.35,
+          'line-color': ['interpolate', ['linear'], ['get', currentMetric], ...metricConfig[currentMetric].stops]
+        }
+      });
+
+      // Selected route outline
+      map.addLayer({
+        id: 'routes-line-casing',
+        type: 'line',
+        source: 'routes-src',
+        filter: ['==', ['get', 'isSelected'], 1],
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: {
+          'line-width': 10,
+          'line-color': '#0f172a',
+          'line-opacity': 0.75
+        }
+      });
+
+      // Selected route colored segments
+      map.addLayer({
+        id: 'routes-line-active',
+        type: 'line',
+        source: 'routes-src',
+        filter: ['==', ['get', 'isSelected'], 1],
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: {
+          'line-width': 6.5,
+          'line-color': ['interpolate', ['linear'], ['get', currentMetric], ...metricConfig[currentMetric].stops]
+        }
+      });
+
+      // Linked brushing highlight layer
+      map.addLayer({
+        id: 'highlight-seg-layer',
+        type: 'line',
+        source: 'highlight-seg-src',
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: {
+          'line-width': 12,
+          'line-color': '#38bdf8',
+          'line-opacity': 0.95
+        }
+      });
+
+      // Micro-sensors layer
+      map.addLayer({
+        id: 'sensors-circle',
+        type: 'circle',
+        source: 'sensors-src',
+        paint: {
+          'circle-radius': 5.5,
+          'circle-color': '#38bdf8',
+          'circle-stroke-width': 1.5,
+          'circle-stroke-color': '#0f172a',
+          'circle-opacity': 0.85
+        }
+      });
+
+      // Hover interactions on active route
+      map.on('mousemove', 'routes-line-active', (e) => {
+        map.getCanvas().style.cursor = 'pointer';
+        const p = e.features[0].properties;
+        popup
+          .setLngLat(e.lngLat)
+          .setHTML(`
+            <div style="font-weight:700;color:#7dd3fc;margin-bottom:4px;">${p.routeName}</div>
+            <div>里程區間：<strong>${p.startKm} – ${p.endKm} km</strong></div>
+            <div>PM2.5：<strong>${p.pm25} μg/m³</strong></div>
+            <div>熱指數：<strong>${p.heatIndex} °C</strong>（氣溫 ${p.temp}°C / 濕度 ${p.rh}%）</div>
+            <div>綜合暴露分：<strong>${p.score} 分（${p.riskLevel}）</strong></div>
+          `)
+          .addTo(map);
+      });
+
+      map.on('mouseleave', 'routes-line-active', () => {
+        map.getCanvas().style.cursor = '';
+        popup.remove();
+      });
+
+      map.on('click', 'sensors-circle', (e) => {
+        const p = e.features[0].properties;
+        new mapboxgl.Popup()
+          .setLngLat(e.lngLat)
+          .setHTML(`
+            <div style="font-weight:700;color:#7dd3fc;margin-bottom:4px;">📡 ${p.name}</div>
+            <div>PM2.5：<strong>${p.pm25 !== null ? p.pm25 + ' μg/m³' : '無有效讀值'}</strong></div>
+            <div>溫度：<strong>${p.temp !== null ? p.temp + ' °C' : 'N/A'}</strong></div>
+            <div>相對濕度：<strong>${p.rh !== null ? p.rh + ' %' : 'N/A'}</strong></div>
+            <div style="color:#94a3b8;font-size:11px;margin-top:3px;">更新時間：${p.time}</div>
+          `)
+          .addTo(map);
+      });
+
+      updateLegend();
+      renderProfileChart();
+      const firstRoute = exposureData.routes.find(r => r.id === selectedRouteId);
+      if (firstRoute) flyToRoute(firstRoute);
+    }
+
+    function updateMapData() {
+      if (!map.getSource('routes-src')) return;
+      map.getSource('routes-src').setData(getCombinedFeatures());
+      const colorExpr = ['interpolate', ['linear'], ['get', currentMetric], ...metricConfig[currentMetric].stops];
+      map.setPaintProperty('routes-line-active', 'line-color', colorExpr);
+      map.setPaintProperty('routes-line-dim', 'line-color', colorExpr);
+      map.getSource('highlight-seg-src').setData({ type: 'FeatureCollection', features: [] });
+      if (hoverMarker) { hoverMarker.remove(); hoverMarker = null; }
+      updateLegend();
+    }
+
+    function updateLegend() {
+      const cfg = metricConfig[currentMetric];
+      document.getElementById('legend-title').textContent = '風險色階：' + cfg.label;
+      document.getElementById('legend-labels').innerHTML = cfg.legend.map(l => `<span>${l}</span>`).join('');
+    }
+
+    function renderProfileChart() {
+      const svg = document.getElementById('profile-svg');
+      const route = exposureData.routes.find(r => r.id === selectedRouteId);
+      if (!route) return;
+
+      const features = route.scenarios[currentTime].geojson.features;
+      const cfg = metricConfig[currentMetric];
+      document.getElementById('profile-title').textContent = `${route.shortName}｜${currentTime}｜${cfg.label} 里程剖面圖`;
+
+      const width = svg.clientWidth || 720;
+      const height = 130;
+      const padL = 40, padR = 16, padT = 12, padB = 24;
+      const plotW = width - padL - padR;
+      const plotH = height - padT - padB;
+
+      const maxKm = features[features.length - 1].properties.endKm || 5;
+      const vals = features.map(f => f.properties[currentMetric]);
+      const yMin = Math.min(cfg.min, Math.floor(Math.min(...vals) * 0.9));
+      const yMax = Math.max(cfg.max, Math.ceil(Math.max(...vals) * 1.1));
+
+      const xScale = km => padL + (km / maxKm) * plotW;
+      const yScale = v => padT + plotH - ((v - yMin) / Math.max(1, yMax - yMin)) * plotH;
+
+      let pathD = '';
+      features.forEach((f, idx) => {
+        const x = xScale(f.properties.midKm);
+        const y = yScale(f.properties[currentMetric]);
+        pathD += (idx === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1) + ' ';
+      });
+
+      const areaD = pathD + `L${xScale(features[features.length - 1].properties.midKm).toFixed(1)},${padT + plotH} L${xScale(features[0].properties.midKm).toFixed(1)},${padT + plotH} Z`;
+
+      // Grid lines
+      const yTicks = [yMin, (yMin + yMax) / 2, yMax];
+      const gridHtml = yTicks.map(t => {
+        const y = yScale(t).toFixed(1);
+        return `
+          <line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="#334155" stroke-dasharray="3,3"/>
+          <text x="${padL - 6}" y="${Number(y) + 4}" fill="#94a3b8" font-size="10" text-anchor="end">${Math.round(t)}</text>
+        `;
+      }).join('');
+
+      const xTicks = [0, 1, 2, 3, 4, 5, 6].filter(k => k <= Math.ceil(maxKm));
+      const xAxisHtml = xTicks.map(k => {
+        const x = xScale(Math.min(k, maxKm)).toFixed(1);
+        return `<text x="${x}" y="${height - 5}" fill="#94a3b8" font-size="10" text-anchor="middle">${k}K</text>`;
+      }).join('');
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="profGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.03"/>
+          </linearGradient>
+        </defs>
+        ${gridHtml}
+        ${xAxisHtml}
+        <path d="${areaD}" fill="url(#profGrad)"/>
+        <path d="${pathD}" fill="none" stroke="#38bdf8" stroke-width="2.4"/>
+        <line id="hover-vline" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#facc15" stroke-width="1.5" style="display:none"/>
+        <circle id="hover-dot" cx="0" cy="0" r="4.5" fill="#facc15" stroke="#0f172a" stroke-width="1.5" style="display:none"/>
+        <rect id="hover-overlay" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair"/>
+      `;
+
+      const overlay = document.getElementById('hover-overlay');
+      const vline = document.getElementById('hover-vline');
+      const dot = document.getElementById('hover-dot');
+      const infoEl = document.getElementById('profile-hover-info');
+
+      overlay.addEventListener('mousemove', (evt) => {
+        const rect = svg.getBoundingClientRect();
+        const mx = evt.clientX - rect.left;
+        const targetKm = Math.max(0, Math.min(maxKm, ((mx - padL) / plotW) * maxKm));
+
+        let best = features[0];
+        let bestDiff = Infinity;
+        for (const f of features) {
+          const d = Math.abs(f.properties.midKm - targetKm);
+          if (d < bestDiff) { bestDiff = d; best = f; }
+        }
+
+        const cx = xScale(best.properties.midKm);
+        const cy = yScale(best.properties[currentMetric]);
+        vline.setAttribute('x1', cx);
+        vline.setAttribute('x2', cx);
+        vline.style.display = 'block';
+        dot.setAttribute('cx', cx);
+        dot.setAttribute('cy', cy);
+        dot.style.display = 'block';
+
+        const p = best.properties;
+        infoEl.textContent = `里程 ${p.startKm}–${p.endKm} km｜PM2.5: ${p.pm25} μg/m³｜熱指數: ${p.heatIndex}°C｜綜合: ${p.score}分`;
+
+        if (map.getSource('highlight-seg-src')) {
+          map.getSource('highlight-seg-src').setData({ type: 'FeatureCollection', features: [best] });
+        }
+        const midCoord = best.geometry.coordinates[Math.floor(best.geometry.coordinates.length / 2)];
+        if (!hoverMarker) {
+          hoverMarker = new mapboxgl.Marker({ color: '#facc15', scale: 0.85 }).setLngLat(midCoord).addTo(map);
+        } else {
+          hoverMarker.setLngLat(midCoord);
+        }
+      });
+
+      overlay.addEventListener('mouseleave', () => {
+        vline.style.display = 'none';
+        dot.style.display = 'none';
+        infoEl.textContent = '將游標移至下方折線圖查看各段數據';
+        if (map.getSource('highlight-seg-src')) {
+          map.getSource('highlight-seg-src').setData({ type: 'FeatureCollection', features: [] });
+        }
+        if (hoverMarker) { hoverMarker.remove(); hoverMarker = null; }
+      });
+    }
+
+    // Event bindings
+    document.querySelectorAll('#metric-buttons .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#metric-buttons .seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMetric = btn.dataset.metric;
+        updateMapData();
+        renderProfileChart();
+      });
+    });
+
+    document.querySelectorAll('#time-buttons .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#time-buttons .seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTime = btn.dataset.time;
+        renderRouteCards();
+        updateMapData();
+        renderProfileChart();
+      });
+    });
+
+    document.getElementById('toggle-sensors').addEventListener('change', (e) => {
+      if (map.getLayer('sensors-circle')) {
+        map.setLayoutProperty('sensors-circle', 'visibility', e.target.checked ? 'visible' : 'none');
+      }
+    });
+
+    document.getElementById('open-gov-modal').addEventListener('click', () => {
+      document.getElementById('gov-modal').classList.add('open');
+    });
+    document.getElementById('close-gov-modal').addEventListener('click', () => {
+      document.getElementById('gov-modal').classList.remove('open');
+    });
+
+    window.addEventListener('resize', () => {
+      if (exposureData) renderProfileChart();
+    });
+
+    init();
+  </script>
+</body>
+</html>
