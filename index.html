@@ -137,6 +137,7 @@
     }
     .badge-low { background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.4); }
     .badge-mid { background: rgba(234, 179, 8, 0.18); color: #facc15; border: 1px solid rgba(234,179,8,0.4); }
+    .badge-orange { background: rgba(249, 115, 22, 0.2); color: #fb923c; border: 1px solid rgba(249,115,22,0.45); }
     .badge-high { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
     .route-stats {
       display: grid;
@@ -419,8 +420,8 @@
       score: {
         label: '綜合暴露分數 (0-100)',
         unit: '分',
-        stops: [20, '#22c55e', 40, '#eab308', 65, '#f97316', 85, '#ef4444'],
-        legend: ['低風險 (≤20)', '中低 (40)', '中高 (65)', '高風險 (≥85)'],
+        stops: [20, '#22c55e', 35, '#eab308', 55, '#f97316', 75, '#ef4444'],
+        legend: ['低風險 (≤20)', '中低 (35)', '中高 (55)', '高風險 (≥75)'],
         min: 0, max: 100
       }
     };
@@ -472,10 +473,23 @@
       `;
     }
 
-    function getBadgeClass(risk) {
-      if (risk === '低風險') return 'badge-low';
-      if (risk === '中風險') return 'badge-mid';
-      return 'badge-high';
+    function getMetricLevel(metric, val) {
+      if (metric === 'pm25') {
+        if (val < 15) return { text: '低風險', cls: 'badge-low' };
+        if (val < 25) return { text: '普通', cls: 'badge-mid' };
+        if (val < 38) return { text: '偏高', cls: 'badge-orange' };
+        return { text: '高風險', cls: 'badge-high' };
+      }
+      if (metric === 'heatIndex') {
+        if (val < 27) return { text: '舒適', cls: 'badge-low' };
+        if (val < 31) return { text: '注意', cls: 'badge-mid' };
+        if (val < 35) return { text: '警戒', cls: 'badge-orange' };
+        return { text: '危險', cls: 'badge-high' };
+      }
+      if (val < 35) return { text: '低風險', cls: 'badge-low' };
+      if (val < 55) return { text: '中低', cls: 'badge-mid' };
+      if (val < 75) return { text: '中高', cls: 'badge-orange' };
+      return { text: '高風險', cls: 'badge-high' };
     }
 
     function renderRouteCards() {
@@ -484,12 +498,14 @@
 
       exposureData.routes.forEach(r => {
         const sum = r.scenarios[currentTime].summary;
+        const metricVal = currentMetric === 'pm25' ? sum.avgPm25 : (currentMetric === 'heatIndex' ? sum.avgHeatIndex : sum.avgScore);
+        const lvl = getMetricLevel(currentMetric, metricVal);
         const card = document.createElement('div');
         card.className = 'route-card' + (r.id === selectedRouteId ? ' active' : '');
         card.innerHTML = `
           <div class="route-top">
             <div class="route-name">${r.name}</div>
-            <span class="badge ${getBadgeClass(sum.riskLevel)}">${sum.riskLevel}</span>
+            <span class="badge ${lvl.cls}">${lvl.text}</span>
           </div>
           <div class="route-stats">
             <div class="stat-item"><span>里程</span><strong>${r.distanceKm} km</strong></div>
@@ -620,6 +636,7 @@
       map.on('mousemove', 'routes-line-active', (e) => {
         map.getCanvas().style.cursor = 'pointer';
         const p = e.features[0].properties;
+        const lvl = getMetricLevel(currentMetric, p[currentMetric]);
         popup
           .setLngLat(e.lngLat)
           .setHTML(`
@@ -627,7 +644,7 @@
             <div>里程區間：<strong>${p.startKm} – ${p.endKm} km</strong></div>
             <div>PM2.5：<strong>${p.pm25} μg/m³</strong></div>
             <div>熱指數：<strong>${p.heatIndex} °C</strong>（氣溫 ${p.temp}°C / 濕度 ${p.rh}%）</div>
-            <div>綜合暴露分：<strong>${p.score} 分（${p.riskLevel}）</strong></div>
+            <div>綜合暴露分：<strong>${p.score} 分</strong>｜目前指標等級：<strong>${lvl.text}</strong></div>
           `)
           .addTo(map);
       });
@@ -795,6 +812,7 @@
         document.querySelectorAll('#metric-buttons .seg-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         currentMetric = btn.dataset.metric;
+        renderRouteCards();
         updateMapData();
         renderProfileChart();
       });
