@@ -189,7 +189,7 @@
     .legend-bar {
       height: 10px;
       border-radius: 5px;
-      background: linear-gradient(90deg, #22c55e 0%, #eab308 45%, #f97316 75%, #ef4444 100%);
+      background: linear-gradient(90deg, #22c55e 0% 25%, #eab308 25% 50%, #f97316 50% 75%, #ef4444 75% 100%);
       margin: 6px 0 4px;
     }
     .legend-labels {
@@ -310,6 +310,53 @@
       cursor: pointer;
       float: right;
     }
+    .mobile-toggle-btn {
+      display: none;
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.92);
+      color: #7dd3fc;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+    }
+
+    @media (max-width: 768px) {
+      body {
+        flex-direction: column;
+        height: 100dvh;
+      }
+      .main-area {
+        order: 1;
+        height: 54dvh;
+        min-height: 260px;
+        flex: none;
+      }
+      .sidebar {
+        order: 2;
+        width: 100%;
+        min-width: 0;
+        height: 46dvh;
+        border-right: none;
+        border-top: 1px solid var(--border);
+      }
+      .header { padding: 10px 14px 8px; }
+      .header h1 { font-size: 15px; }
+      .scroll-area { padding: 10px 12px; gap: 10px; }
+      .profile-panel { height: 120px; padding: 6px 12px 4px; }
+      #profile-svg { height: 78px; }
+      .profile-title { font-size: 11.5px; }
+      .profile-hover-info { font-size: 11px; }
+      .mobile-toggle-btn { display: inline-flex; align-items: center; gap: 4px; }
+      body.mobile-map-full .sidebar { display: none; }
+      body.mobile-map-full .main-area { height: 100dvh; }
+    }
   </style>
 </head>
 <body>
@@ -370,7 +417,10 @@
   </aside>
 
   <main class="main-area">
-    <div id="map"></div>
+    <div style="position:relative;flex:1;display:flex;">
+      <div id="map"></div>
+      <button class="mobile-toggle-btn" id="mobile-panel-toggle">收合面板（全螢幕地圖）</button>
+    </div>
     <section class="profile-panel">
       <div class="profile-header">
         <div class="profile-title" id="profile-title">里程暴露剖面圖（滑鼠移至曲線可連動地圖路段）</div>
@@ -406,25 +456,30 @@
       pm25: {
         label: 'PM2.5 (μg/m³)',
         unit: 'μg/m³',
-        stops: [5, '#22c55e', 15, '#eab308', 25, '#f97316', 38, '#ef4444'],
-        legend: ['低 (≤5)', '普通 (15)', '偏高 (25)', '高 (≥38)'],
+        stepThresholds: [15, 25, 38],
+        legend: ['低風險 (<15)', '普通 (15–25)', '偏高 (25–38)', '高風險 (≥38)'],
         min: 0, max: 40
       },
       heatIndex: {
         label: '熱指數 (°C)',
         unit: '°C',
-        stops: [22, '#22c55e', 27, '#eab308', 31, '#f97316', 35, '#ef4444'],
-        legend: ['舒適 (≤22)', '注意 (27)', '警戒 (31)', '危險 (≥35)'],
+        stepThresholds: [27, 31, 35],
+        legend: ['舒適 (<27)', '注意 (27–31)', '警戒 (31–35)', '危險 (≥35)'],
         min: 18, max: 38
       },
       score: {
         label: '綜合暴露分數 (0-100)',
         unit: '分',
-        stops: [20, '#22c55e', 35, '#eab308', 55, '#f97316', 75, '#ef4444'],
-        legend: ['低風險 (≤20)', '中低 (35)', '中高 (55)', '高風險 (≥75)'],
+        stepThresholds: [35, 55, 75],
+        legend: ['低風險 (<35)', '中低 (35–55)', '中高 (55–75)', '高風險 (≥75)'],
         min: 0, max: 100
       }
     };
+
+    function getStepColorExpr(metric) {
+      const t = metricConfig[metric].stepThresholds;
+      return ['step', ['get', metric], '#22c55e', t[0], '#eab308', t[1], '#f97316', t[2], '#ef4444'];
+    }
 
     const map = new mapboxgl.Map({
       container: 'map',
@@ -574,7 +629,7 @@
         paint: {
           'line-width': 4,
           'line-opacity': 0.35,
-          'line-color': ['interpolate', ['linear'], ['get', currentMetric], ...metricConfig[currentMetric].stops]
+          'line-color': getStepColorExpr(currentMetric)
         }
       });
 
@@ -601,7 +656,7 @@
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
           'line-width': 6.5,
-          'line-color': ['interpolate', ['linear'], ['get', currentMetric], ...metricConfig[currentMetric].stops]
+          'line-color': getStepColorExpr(currentMetric)
         }
       });
 
@@ -654,6 +709,22 @@
         popup.remove();
       });
 
+      // Touch/click popup on active route for mobile & desktop
+      map.on('click', 'routes-line-active', (e) => {
+        const p = e.features[0].properties;
+        const lvl = getMetricLevel(currentMetric, p[currentMetric]);
+        new mapboxgl.Popup({ closeButton: true })
+          .setLngLat(e.lngLat)
+          .setHTML(`
+            <div style="font-weight:700;color:#7dd3fc;margin-bottom:4px;">${p.routeName}</div>
+            <div>里程區間：<strong>${p.startKm} – ${p.endKm} km</strong></div>
+            <div>PM2.5：<strong>${p.pm25} μg/m³</strong></div>
+            <div>熱指數：<strong>${p.heatIndex} °C</strong>（氣溫 ${p.temp}°C / 濕度 ${p.rh}%）</div>
+            <div>綜合暴露分：<strong>${p.score} 分</strong>｜目前指標等級：<strong>${lvl.text}</strong></div>
+          `)
+          .addTo(map);
+      });
+
       map.on('click', 'sensors-circle', (e) => {
         const p = e.features[0].properties;
         new mapboxgl.Popup()
@@ -677,7 +748,7 @@
     function updateMapData() {
       if (!map.getSource('routes-src')) return;
       map.getSource('routes-src').setData(getCombinedFeatures());
-      const colorExpr = ['interpolate', ['linear'], ['get', currentMetric], ...metricConfig[currentMetric].stops];
+      const colorExpr = getStepColorExpr(currentMetric);
       map.setPaintProperty('routes-line-active', 'line-color', colorExpr);
       map.setPaintProperty('routes-line-dim', 'line-color', colorExpr);
       map.getSource('highlight-seg-src').setData({ type: 'FeatureCollection', features: [] });
@@ -701,8 +772,8 @@
       document.getElementById('profile-title').textContent = `${route.shortName}｜${currentTime}｜${cfg.label} 里程剖面圖`;
 
       const width = svg.clientWidth || 720;
-      const height = 130;
-      const padL = 40, padR = 16, padT = 12, padB = 24;
+      const height = window.innerWidth <= 768 ? 78 : 130;
+      const padL = 36, padR = 14, padT = 10, padB = 22;
       const plotW = width - padL - padR;
       const plotH = height - padT - padB;
 
@@ -760,9 +831,9 @@
       const dot = document.getElementById('hover-dot');
       const infoEl = document.getElementById('profile-hover-info');
 
-      overlay.addEventListener('mousemove', (evt) => {
+      const handleProfileMove = (clientX) => {
         const rect = svg.getBoundingClientRect();
-        const mx = evt.clientX - rect.left;
+        const mx = clientX - rect.left;
         const targetKm = Math.max(0, Math.min(maxKm, ((mx - padL) / plotW) * maxKm));
 
         let best = features[0];
@@ -782,7 +853,7 @@
         dot.style.display = 'block';
 
         const p = best.properties;
-        infoEl.textContent = `里程 ${p.startKm}–${p.endKm} km｜PM2.5: ${p.pm25} μg/m³｜熱指數: ${p.heatIndex}°C｜綜合: ${p.score}分`;
+        infoEl.textContent = `里程 ${p.startKm}–${p.endKm} km｜PM2.5: ${p.pm25}｜熱指數: ${p.heatIndex}°C｜${p.score}分`;
 
         if (map.getSource('highlight-seg-src')) {
           map.getSource('highlight-seg-src').setData({ type: 'FeatureCollection', features: [best] });
@@ -793,7 +864,15 @@
         } else {
           hoverMarker.setLngLat(midCoord);
         }
-      });
+      };
+
+      overlay.addEventListener('mousemove', (evt) => handleProfileMove(evt.clientX));
+      overlay.addEventListener('touchstart', (evt) => {
+        if (evt.touches && evt.touches[0]) handleProfileMove(evt.touches[0].clientX);
+      }, { passive: true });
+      overlay.addEventListener('touchmove', (evt) => {
+        if (evt.touches && evt.touches[0]) handleProfileMove(evt.touches[0].clientX);
+      }, { passive: true });
 
       overlay.addEventListener('mouseleave', () => {
         vline.style.display = 'none';
@@ -842,7 +921,17 @@
       document.getElementById('gov-modal').classList.remove('open');
     });
 
+    document.getElementById('mobile-panel-toggle').addEventListener('click', () => {
+      const isFull = document.body.classList.toggle('mobile-map-full');
+      document.getElementById('mobile-panel-toggle').textContent = isFull ? '展開控制面板' : '收合面板（全螢幕地圖）';
+      setTimeout(() => {
+        map.resize();
+        if (exposureData) renderProfileChart();
+      }, 60);
+    });
+
     window.addEventListener('resize', () => {
+      map.resize();
       if (exposureData) renderProfileChart();
     });
 
