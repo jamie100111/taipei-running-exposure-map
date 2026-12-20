@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generatedAt": "2026-12-19 23:25:10 +08:00",
+    "generatedAt": "2026-12-20 08:36:38 +08:00",
     "sensorSource": "LASS AirBox (pm25.lass-net.org/data/last-all-airbox.json)",
     "routeSource": "Mapbox Directions API (walking profile)",
     "governance": {
