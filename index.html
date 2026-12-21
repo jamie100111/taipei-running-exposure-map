@@ -363,7 +363,7 @@
   <aside class="sidebar">
     <div class="header">
       <h1>台北市路跑路線環境暴露地圖</h1>
-      <p>健康資訊管理專案｜微型感測器 × 100m 路線分段風險</p>
+      <p>環境部國家測站 × LASS AirBox 雙來源融合｜100m 分段風險</p>
     </div>
 
     <div class="scroll-area">
@@ -386,12 +386,20 @@
       </div>
 
       <div>
-        <div class="section-title">3. 三條 5K 路線比較（點擊聚焦）</div>
+        <div class="section-title">3. 三條黃金路線比較（點擊聚焦）</div>
         <div class="route-list" id="route-list"></div>
       </div>
 
       <div class="toggle-row">
-        <span>顯示台北市微型感測器（AirBox）</span>
+        <span>顯示環境部官方測站（橘金點）</span>
+        <label class="switch">
+          <input type="checkbox" id="toggle-moenv" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <span>顯示台北市微型感測器（藍點）</span>
         <label class="switch">
           <input type="checkbox" id="toggle-sensors" checked />
           <span class="slider"></span>
@@ -449,7 +457,7 @@
     let exposureData = null;
     let currentMetric = 'pm25';
     let currentTime = '06:00';
-    let selectedRouteId = 'city-landmark';
+    let selectedRouteId = 'wanhua-guting';
     let hoverMarker = null;
 
     const metricConfig = {
@@ -519,12 +527,13 @@
     function populateGovernanceModal() {
       const g = exposureData.metadata.governance;
       const ul = document.getElementById('gov-details');
+      const moenvText = g.moenvStations ? `環境部國家級測站 ${g.moenvStations} 站（比例校準係數 ×${g.calibrationRatio || 1}）＋ ` : '';
       ul.innerHTML = `
-        <li><strong>感測器來源：</strong>${exposureData.metadata.sensorSource}</li>
+        <li><strong>資料來源：</strong>${exposureData.metadata.sensorSource}</li>
         <li><strong>路線幾何來源：</strong>${exposureData.metadata.routeSource}</li>
-        <li><strong>資料品質清洗統計：</strong>台北市原始抓取 ${g.taipeiRawSensors} 站 → 有效 PM2.5 感測器 ${g.validPmSensors} 站（剔除 ${g.droppedPmOutliers} 筆離群值）、有效溫濕度 ${g.validTempRhSensors} 站（剔除溫度異常 ${g.droppedTempOutliers} 筆、飽和濕度 ${g.droppedRhOutliers} 筆）。</li>
+        <li><strong>資料品質清洗統計：</strong>${moenvText}台北市 AirBox 原始 ${g.taipeiRawSensors} 站 → 有效 PM2.5 ${g.validPmSensors} 站（剔除 ${g.droppedPmOutliers} 筆離群值）、有效溫濕度 ${g.validTempRhSensors} 站（剔除溫度異常 ${g.droppedTempOutliers} 筆、飽和濕度 ${g.droppedRhOutliers} 筆）。</li>
         <li><strong>時段情境說明：</strong>${exposureData.metadata.scenarioNote}</li>
-        <li><strong>方法限制：</strong>${g.note}</li>
+        <li><strong>方法與限制：</strong>${g.note}</li>
       `;
     }
 
@@ -614,6 +623,11 @@
         data: exposureData.sensors
       });
 
+      map.addSource('moenv-src', {
+        type: 'geojson',
+        data: exposureData.moenvSensors || { type: 'FeatureCollection', features: [] }
+      });
+
       map.addSource('highlight-seg-src', {
         type: 'geojson',
         data: { type: 'FeatureCollection', features: [] }
@@ -687,6 +701,37 @@
         }
       });
 
+      // Official MOENV stations layer
+      map.addLayer({
+        id: 'moenv-circle',
+        type: 'circle',
+        source: 'moenv-src',
+        paint: {
+          'circle-radius': 9.5,
+          'circle-color': '#f59e0b',
+          'circle-stroke-width': 2.5,
+          'circle-stroke-color': '#ffffff'
+        }
+      });
+
+      map.addLayer({
+        id: 'moenv-label',
+        type: 'symbol',
+        source: 'moenv-src',
+        layout: {
+          'text-field': ['get', 'label'],
+          'text-size': 12,
+          'text-offset': [0, 1.35],
+          'text-anchor': 'top',
+          'text-allow-overlap': true
+        },
+        paint: {
+          'text-color': '#78350f',
+          'text-halo-color': '#ffffff',
+          'text-halo-width': 2
+        }
+      });
+
       // Hover interactions on active route
       map.on('mousemove', 'routes-line-active', (e) => {
         map.getCanvas().style.cursor = 'pointer';
@@ -721,6 +766,20 @@
             <div>PM2.5：<strong>${p.pm25} μg/m³</strong></div>
             <div>熱指數：<strong>${p.heatIndex} °C</strong>（氣溫 ${p.temp}°C / 濕度 ${p.rh}%）</div>
             <div>綜合暴露分：<strong>${p.score} 分</strong>｜目前指標等級：<strong>${lvl.text}</strong></div>
+          `)
+          .addTo(map);
+      });
+
+      map.on('click', 'moenv-circle', (e) => {
+        const p = e.features[0].properties;
+        new mapboxgl.Popup()
+          .setLngLat(e.lngLat)
+          .setHTML(`
+            <div style="font-weight:700;color:#fbbf24;margin-bottom:4px;">🏛 環境部 ${p.name} 站（國家標準）</div>
+            <div>AQI：<strong>${p.aqi}（${p.status}）</strong></div>
+            <div>PM2.5：<strong>${p.pm25} μg/m³</strong>｜PM10：${p.pm10}</div>
+            <div>O3：${p.o3} ppb</div>
+            <div style="color:#94a3b8;font-size:11px;margin-top:3px;">時間：${p.publishtime}</div>
           `)
           .addTo(map);
       });
@@ -906,6 +965,12 @@
         updateMapData();
         renderProfileChart();
       });
+    });
+
+    document.getElementById('toggle-moenv').addEventListener('change', (e) => {
+      const v = e.target.checked ? 'visible' : 'none';
+      if (map.getLayer('moenv-circle')) map.setLayoutProperty('moenv-circle', 'visibility', v);
+      if (map.getLayer('moenv-label')) map.setLayoutProperty('moenv-label', 'visibility', v);
     });
 
     document.getElementById('toggle-sensors').addEventListener('change', (e) => {
