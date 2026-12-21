@@ -195,82 +195,88 @@ def main() -> None:
     else:
         cal_ratio = 1.0
 
-    scenarios = [
-        {"id": "06:00", "pmMult": 0.85, "tempDelta": -2.5, "rhDelta": 6.0},
-        {"id": "12:00", "pmMult": 1.05, "tempDelta": 3.5, "rhDelta": -8.0},
-        {"id": "18:00", "pmMult": 1.30, "tempDelta": -1.0, "rhDelta": 2.0},
-    ]
+    tz_tw = timezone(timedelta(hours=8))
+    now_tw = datetime.now(tz_tw)
+    now_str = now_tw.strftime("%Y-%m-%d %H:%M:%S +08:00")
+    hour = now_tw.hour
+    if 3 <= hour < 10:
+        active_slot = "06:00"
+    elif 10 <= hour < 16:
+        active_slot = "12:00"
+    else:
+        active_slot = "18:00"
 
     for route in data["routes"]:
-        base_features = route["scenarios"]["06:00"]["geojson"]["features"]
-        new_scenarios = {}
-        for sc in scenarios:
-            feats = []
-            pm_sum = hi_sum = score_sum = 0.0
-            max_pm = 0.0
-            max_hi = -99.0
+        base_features = route["scenarios"][active_slot]["geojson"]["features"]
+        feats = []
+        pm_sum = hi_sum = score_sum = 0.0
+        max_pm = 0.0
+        max_hi = -99.0
 
-            for bf in base_features:
-                coords = bf["geometry"]["coordinates"]
-                mid_pt = coords[len(coords) // 2]
-                mid_lon, mid_lat = float(mid_pt[0]), float(mid_pt[1])
+        for bf in base_features:
+            coords = bf["geometry"]["coordinates"]
+            mid_pt = coords[len(coords) // 2]
+            mid_lon, mid_lat = float(mid_pt[0]), float(mid_pt[1])
 
-                a_pm = idw(mid_lat, mid_lon, pm_sensors, "pm25", 5)
-                if use_dual:
-                    m_pm = idw(mid_lat, mid_lon, moenv_pts, "pm25", 3)
-                    base_pm = 0.70 * m_pm + 0.30 * (a_pm * cal_ratio)
-                else:
-                    base_pm = a_pm
+            a_pm = idw(mid_lat, mid_lon, pm_sensors, "pm25", 5)
+            if use_dual:
+                m_pm = idw(mid_lat, mid_lon, moenv_pts, "pm25", 3)
+                base_pm = 0.70 * m_pm + 0.30 * (a_pm * cal_ratio)
+            else:
+                base_pm = a_pm
 
-                base_temp = idw(mid_lat, mid_lon, temp_rh_sensors, "temp", 5)
-                base_rh = idw(mid_lat, mid_lon, temp_rh_sensors, "rh", 5)
+            base_temp = idw(mid_lat, mid_lon, temp_rh_sensors, "temp", 5)
+            base_rh = idw(mid_lat, mid_lon, temp_rh_sensors, "rh", 5)
 
-                pm = round(max(1.0, base_pm * sc["pmMult"]), 1)
-                temp = round(base_temp + sc["tempDelta"], 1)
-                rh = round(min(95.0, max(30.0, base_rh + sc["rhDelta"])), 1)
-                hi = heat_index_c(temp, rh)
+            pm = round(max(1.0, base_pm), 1)
+            temp = round(base_temp, 1)
+            rh = round(min(95.0, max(30.0, base_rh)), 1)
+            hi = heat_index_c(temp, rh)
 
-                pm_norm = min(100.0, max(0.0, (pm / 45.0) * 100.0))
-                hi_norm = min(100.0, max(0.0, ((hi - 18.0) / 20.0) * 100.0))
-                score = round(0.55 * pm_norm + 0.45 * hi_norm, 1)
+            pm_norm = min(100.0, max(0.0, (pm / 45.0) * 100.0))
+            hi_norm = min(100.0, max(0.0, ((hi - 18.0) / 20.0) * 100.0))
+            score = round(0.55 * pm_norm + 0.45 * hi_norm, 1)
 
-                pm_sum += pm
-                hi_sum += hi
-                score_sum += score
-                max_pm = max(max_pm, pm)
-                max_hi = max(max_hi, hi)
+            pm_sum += pm
+            hi_sum += hi
+            score_sum += score
+            max_pm = max(max_pm, pm)
+            max_hi = max(max_hi, hi)
 
-                props = dict(bf["properties"])
-                props.update(
-                    {
-                        "pm25": pm,
-                        "temp": temp,
-                        "rh": rh,
-                        "heatIndex": hi,
-                        "score": score,
-                        "riskLevel": risk_level(score),
-                    }
-                )
-                feats.append({"type": "Feature", "geometry": bf["geometry"], "properties": props})
+            props = dict(bf["properties"])
+            props.update(
+                {
+                    "pm25": pm,
+                    "temp": temp,
+                    "rh": rh,
+                    "heatIndex": hi,
+                    "score": score,
+                    "riskLevel": risk_level(score),
+                }
+            )
+            feats.append({"type": "Feature", "geometry": bf["geometry"], "properties": props})
 
-            cnt = max(1, len(feats))
-            avg_score = round(score_sum / cnt, 1)
-            new_scenarios[sc["id"]] = {
-                "summary": {
-                    "avgPm25": round(pm_sum / cnt, 1),
-                    "maxPm25": round(max_pm, 1),
-                    "avgHeatIndex": round(hi_sum / cnt, 1),
-                    "maxHeatIndex": round(max_hi, 1),
-                    "avgScore": avg_score,
-                    "riskLevel": risk_level(avg_score),
-                },
-                "geojson": {"type": "FeatureCollection", "features": feats},
-            }
+        cnt = max(1, len(feats))
+        avg_score = round(score_sum / cnt, 1)
+        route["scenarios"][active_slot] = {
+            "summary": {
+                "avgPm25": round(pm_sum / cnt, 1),
+                "maxPm25": round(max_pm, 1),
+                "avgHeatIndex": round(hi_sum / cnt, 1),
+                "maxHeatIndex": round(max_hi, 1),
+                "avgScore": avg_score,
+                "riskLevel": risk_level(avg_score),
+            },
+            "geojson": {"type": "FeatureCollection", "features": feats},
+        }
 
-        route["scenarios"] = new_scenarios
-
-    tz_tw = timezone(timedelta(hours=8))
-    data["metadata"]["generatedAt"] = datetime.now(tz_tw).strftime("%Y-%m-%d %H:%M:%S +08:00")
+    slot_ts = data["metadata"].get("slotTimestamps") or {}
+    slot_ts[active_slot] = now_str
+    data["metadata"]["slotTimestamps"] = slot_ts
+    data["metadata"]["generatedAt"] = now_str
+    data["metadata"]["scenarioNote"] = (
+        "已移除人工時段係數！三個時段（06:00、12:00、18:00）改由 GitHub Actions 每天定時各自抓取當下真實觀測值並獨立更新儲存。"
+    )
     data["metadata"]["sensorSource"] = (
         "環境部開放平臺國家測站 (aqx_p_432) × LASS AirBox 微型感測器"
         if use_dual
@@ -295,7 +301,7 @@ def main() -> None:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
     print(
-        f"Updated exposure_data.json at {data['metadata']['generatedAt']} "
+        f"Updated slot={active_slot} at {data['metadata']['generatedAt']} "
         f"(dual={use_dual}, moenv={len(moenv_pts)}, airboxPM={len(pm_sensors)}, calRatio={cal_ratio})"
     )
 
