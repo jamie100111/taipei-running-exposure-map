@@ -1,5 +1,6 @@
 import json
 import math
+import os
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -22,6 +23,8 @@ def haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 def idw(lat: float, lon: float, points: list[dict], key: str, k: int = 5) -> float:
+    if not points:
+        return 0.0
     dists = []
     for pt in points:
         d = max(15.0, haversine_m(lat, lon, pt["lat"], pt["lon"]))
@@ -55,16 +58,65 @@ def heat_index_c(temp_c: float, rh: float) -> float:
 def risk_level(score: float) -> str:
     if score < 35:
         return "低風險"
-    if score < 65:
-        return "中風險"
+    if score < 55:
+        return "中低"
+    if score < 75:
+        return "中高"
     return "高風險"
+
+
+def fetch_moenv_stations(api_key: str) -> tuple[list[dict], list[dict]]:
+    if not api_key:
+        return [], []
+    url = f"https://data.moenv.gov.tw/api/v2/aqx_p_432?format=json&limit=100&api_key={api_key}"
+    req = urllib.request.Request(url, headers={"User-Agent": "taipei-running-exposure-bot/2.0"})
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        records = json.loads(resp.read().decode("utf-8"))
+
+    pts = []
+    features = []
+    for st in records:
+        if not st.get("latitude") or not st.get("longitude"):
+            continue
+        lat = float(st["latitude"])
+        lon = float(st["longitude"])
+        if 25.00 <= lat <= 25.12 and 121.48 <= lon <= 121.62:
+            raw_pm = st.get("pm2.5", "")
+            pm_val = float(raw_pm) if raw_pm not in ("", None) else None
+            if pm_val is not None:
+                pts.append({"name": st.get("sitename", ""), "lat": lat, "lon": lon, "pm25": pm_val})
+            features.append(
+                {
+                    "type": "Feature",
+                    "geometry": {"type": "Point", "coordinates": [lon, lat]},
+                    "properties": {
+                        "name": str(st.get("sitename", "")),
+                        "aqi": str(st.get("aqi", "")),
+                        "pm25": pm_val,
+                        "pm10": str(st.get("pm10", "")),
+                        "o3": str(st.get("o3", "")),
+                        "status": str(st.get("status", "")),
+                        "publishtime": str(st.get("publishtime", "")),
+                        "label": f"{st.get('sitename', '')} ({raw_pm})",
+                    },
+                }
+            )
+    return pts, features
 
 
 def main() -> None:
     with DATA_PATH.open("r", encoding="utf-8") as f:
         data = json.load(f)
 
-    req = urllib.request.Request(AIRBOX_URL, headers={"User-Agent": "taipei-running-exposure-bot/1.0"})
+    moenv_key = os.environ.get("MOENV_API_KEY", "").strip()
+    moenv_pts: list[dict] = []
+    moenv_features: list[dict] = []
+    try:
+        moenv_pts, moenv_features = fetch_moenv_stations(moenv_key)
+    except Exception as exc:
+        print(f"Warning: MOENV fetch failed, falling back to AirBox only: {exc}")
+
+    req = urllib.request.Request(AIRBOX_URL, headers={"User-Agent": "taipei-running-exposure-bot/2.0"})
     with urllib.request.urlopen(req, timeout=25) as resp:
         airbox = json.loads(resp.read().decode("utf-8"))
 
@@ -75,9 +127,7 @@ def main() -> None:
         and 121.49 <= float(s.get("gps_lon", 0)) <= 121.60
     ]
 
-    dropped_pm = 0
-    dropped_temp = 0
-    dropped_rh = 0
+    dropped_pm = dropped_temp = dropped_rh = 0
     pm_sensors = []
     temp_rh_sensors = []
     display_sensors = []
@@ -104,7 +154,6 @@ def main() -> None:
         if pm_ok:
             pm_sensors.append({"name": s.get("SiteName", ""), "lat": lat, "lon": lon, "pm25": float(pm_val)})
 
-        # Apply -3.0 C calibration for AirBox enclosure self-heating
         cal_temp = round(max(5.0, float(t_val) - 3.0), 1) if t_ok else None
         if t_ok and rh_ok:
             temp_rh_sensors.append(
@@ -126,39 +175,34 @@ def main() -> None:
                 }
             )
 
-    pm_relaxed = False
     if len(pm_sensors) < 5:
-        pm_relaxed = True
-        pm_sensors = []
-        for s in taipei_raw:
-            pm_val = s.get("s_d0")
-            if pm_val is not None and 0.0 <= float(pm_val) <= 300.0:
-                pm_sensors.append(
-                    {
-                        "name": s.get("SiteName", ""),
-                        "lat": float(s["gps_lat"]),
-                        "lon": float(s["gps_lon"]),
-                        "pm25": max(1.0, float(pm_val)),
-                    }
-                )
+        pm_sensors = [
+            {
+                "name": s.get("SiteName", ""),
+                "lat": float(s["gps_lat"]),
+                "lon": float(s["gps_lon"]),
+                "pm25": max(1.0, float(s.get("s_d0", 1.0))),
+            }
+            for s in taipei_raw
+            if s.get("s_d0") is not None and 0.0 <= float(s.get("s_d0")) <= 300.0
+        ]
 
-    route_meta = {
-        "city-landmark": {"envFactor": 1.18, "heatOffset": 0.6},
-        "daan-park": {"envFactor": 0.96, "heatOffset": -0.4},
-        "guting-riverside": {"envFactor": 0.82, "heatOffset": 0.3},
-    }
+    use_dual = len(moenv_pts) >= 3
+    if use_dual:
+        avg_m = sum(p["pm25"] for p in moenv_pts) / len(moenv_pts)
+        avg_a = sum(p["pm25"] for p in pm_sensors) / max(1, len(pm_sensors))
+        cal_ratio = round(min(4.0, max(0.5, avg_m / avg_a)), 2) if avg_a > 0.1 else 1.0
+    else:
+        cal_ratio = 1.0
 
     scenarios = [
         {"id": "06:00", "pmMult": 0.85, "tempDelta": -2.5, "rhDelta": 6.0},
         {"id": "12:00", "pmMult": 1.05, "tempDelta": 3.5, "rhDelta": -8.0},
-        {"id": "18:00", "pmMult": 1.35, "tempDelta": -1.0, "rhDelta": 2.0},
+        {"id": "18:00", "pmMult": 1.30, "tempDelta": -1.0, "rhDelta": 2.0},
     ]
 
     for route in data["routes"]:
-        rid = route["id"]
-        rm = route_meta.get(rid, {"envFactor": 1.0, "heatOffset": 0.0})
         base_features = route["scenarios"]["06:00"]["geojson"]["features"]
-
         new_scenarios = {}
         for sc in scenarios:
             feats = []
@@ -170,15 +214,19 @@ def main() -> None:
                 coords = bf["geometry"]["coordinates"]
                 mid_pt = coords[len(coords) // 2]
                 mid_lon, mid_lat = float(mid_pt[0]), float(mid_pt[1])
-                seg_idx = int(bf["properties"]["segIndex"])
 
-                base_pm = idw(mid_lat, mid_lon, pm_sensors, "pm25", 5)
+                a_pm = idw(mid_lat, mid_lon, pm_sensors, "pm25", 5)
+                if use_dual:
+                    m_pm = idw(mid_lat, mid_lon, moenv_pts, "pm25", 3)
+                    base_pm = 0.70 * m_pm + 0.30 * (a_pm * cal_ratio)
+                else:
+                    base_pm = a_pm
+
                 base_temp = idw(mid_lat, mid_lon, temp_rh_sensors, "temp", 5)
                 base_rh = idw(mid_lat, mid_lon, temp_rh_sensors, "rh", 5)
 
-                micro_var = 1.0 + 0.08 * math.sin(seg_idx * 0.7)
-                pm = round(max(1.0, base_pm * rm["envFactor"] * sc["pmMult"] * micro_var), 1)
-                temp = round(base_temp + rm["heatOffset"] + sc["tempDelta"], 1)
+                pm = round(max(1.0, base_pm * sc["pmMult"]), 1)
+                temp = round(base_temp + sc["tempDelta"], 1)
                 rh = round(min(95.0, max(30.0, base_rh + sc["rhDelta"])), 1)
                 hi = heat_index_c(temp, rh)
 
@@ -223,16 +271,24 @@ def main() -> None:
 
     tz_tw = timezone(timedelta(hours=8))
     data["metadata"]["generatedAt"] = datetime.now(tz_tw).strftime("%Y-%m-%d %H:%M:%S +08:00")
+    data["metadata"]["sensorSource"] = (
+        "環境部開放平臺國家測站 (aqx_p_432) × LASS AirBox 微型感測器"
+        if use_dual
+        else "LASS AirBox 微型感測器 (fallback)"
+    )
     data["metadata"]["governance"] = {
+        "moenvStations": len(moenv_pts),
         "taipeiRawSensors": len(taipei_raw),
         "validPmSensors": len(pm_sensors),
         "validTempRhSensors": len(temp_rh_sensors),
         "droppedPmOutliers": dropped_pm,
         "droppedTempOutliers": dropped_temp,
         "droppedRhOutliers": dropped_rh,
-        "pmZeroFloorApplied": pm_relaxed,
-        "note": "微型感測器易受機殼自熱與濕度干擾，本系統排除離群值（如濕度 >= 99.5% 或異常溫度），並對 AirBox 溫度套用 -3.0°C 機殼自熱校正，以反距離加權（IDW）呈現路線相對暴露風險比較，非醫療診斷或國家級法定監測標準。",
+        "calibrationRatio": cal_ratio,
+        "note": "本系統採用雙來源空間融合：PM2.5 以環境部國家級測站（70% 權重）為精準基準，結合經比例校準之 LASS AirBox（30% 權重）補足微尺度變化，已完全移除人工路線加權係數；溫度套用 -3.0°C 機殼自熱校正並排除濕度 >= 99.5% 離群值。實測民生公共物聯網 (sta.colife.org.tw) 目前回傳 HTTP 500，故改採本雙來源穩定架構。",
     }
+    if moenv_features:
+        data["moenvSensors"] = {"type": "FeatureCollection", "features": moenv_features}
     data["sensors"] = {"type": "FeatureCollection", "features": display_sensors}
 
     with DATA_PATH.open("w", encoding="utf-8") as f:
@@ -240,7 +296,7 @@ def main() -> None:
 
     print(
         f"Updated exposure_data.json at {data['metadata']['generatedAt']} "
-        f"(raw={len(taipei_raw)}, validPM={len(pm_sensors)}, validTempRH={len(temp_rh_sensors)})"
+        f"(dual={use_dual}, moenv={len(moenv_pts)}, airboxPM={len(pm_sensors)}, calRatio={cal_ratio})"
     )
 
 
