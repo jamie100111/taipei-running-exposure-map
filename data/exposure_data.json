@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generatedAt": "2026-12-30 19:39:45 +08:00",
+    "generatedAt": "2026-12-31 10:19:30 +08:00",
     "sensorSource": "環境部開放平臺國家測站 (aqx_p_432) × LASS AirBox 微型感測器",
     "routeSource": "Mapbox Directions API (walking profile, 3-point clean avenues)",
     "governance": {
@@ -11,13 +11,13 @@
       "droppedPmOutliers": 40,
       "droppedTempOutliers": 0,
       "droppedRhOutliers": 28,
-      "calibrationRatio": 1.38,
+      "calibrationRatio": 4.0,
       "note": "本系統採用雙來源空間融合：PM2.5 以環境部國家級測站（70% 權重）為精準基準，結合經比例校準之 LASS AirBox（30% 權重）補足微尺度變化，已完全移除人工路線加權係數；溫度套用 -3.0°C 機殼自熱校正並排除濕度 >= 99.5% 離群值。實測民生公共物聯網 (sta.colife.org.tw) 目前回傳 HTTP 500，故改採本雙來源穩定架構。"
     },
     "scenarioNote": "已移除人工時段係數！三個時段（06:00、12:00、18:00）改由 GitHub Actions 每天定時各自抓取當下真實觀測值並獨立更新儲存。",
     "slotTimestamps": {
       "18:00": "2026-12-30 19:39:45 +08:00",
-      "12:00": "2026-12-30 10:32:15 +08:00",
+      "12:00": "2026-12-31 10:19:30 +08:00",
       "06:00": "2026-12-28 09:59:00 +08:00"
     }
   },
@@ -35,13 +35,13 @@
         },
         "properties": {
           "name": "菜寮",
-          "aqi": "48",
-          "pm25": 3.0,
-          "pm10": "10",
-          "o3": "27",
-          "status": "良好",
-          "publishtime": "2026/12/30 19:00:00",
-          "label": "菜寮 (3)"
+          "aqi": "58",
+          "pm25": 23.0,
+          "pm10": "29",
+          "o3": "15",
+          "status": "普通",
+          "publishtime": "2026/12/31 10:00:00",
+          "label": "菜寮 (23)"
         }
       },
       {
@@ -55,13 +55,13 @@
         },
         "properties": {
           "name": "士林",
-          "aqi": "33",
-          "pm25": 3.0,
-          "pm10": "8",
-          "o3": "39",
-          "status": "良好",
-          "publishtime": "2026/12/30 19:00:00",
-          "label": "士林 (3)"
+          "aqi": "52",
+          "pm25": 20.0,
+          "pm10": "35",
+          "o3": "13",
+          "status": "普通",
+          "publishtime": "2026/12/31 10:00:00",
+          "label": "士林 (20)"
         }
       },
       {
@@ -75,13 +75,13 @@
         },
         "properties": {
           "name": "中山",
-          "aqi": "55",
-          "pm25": 7.0,
-          "pm10": "15",
-          "o3": "16",
+          "aqi": "62",
+          "pm25": 27.0,
+          "pm10": "32",
+          "o3": "10",
           "status": "普通",
-          "publishtime": "2026/12/30 19:00:00",
-          "label": "中山 (7)"
+          "publishtime": "2026/12/31 10:00:00",
+          "label": "中山 (27)"
         }
       },
       {
@@ -95,13 +95,13 @@
         },
         "properties": {
           "name": "萬華",
-          "aqi": "50",
-          "pm25": 7.0,
-          "pm10": "18",
-          "o3": "25",
-          "status": "良好",
-          "publishtime": "2026/12/30 19:00:00",
-          "label": "萬華 (7)"
+          "aqi": "58",
+          "pm25": 19.0,
+          "pm10": "39",
+          "o3": "10",
+          "status": "普通",
+          "publishtime": "2026/12/31 10:00:00",
+          "label": "萬華 (19)"
         }
       },
       {
@@ -115,13 +115,13 @@
         },
         "properties": {
           "name": "古亭",
-          "aqi": "40",
-          "pm25": 6.0,
-          "pm10": "14",
-          "o3": "28",
-          "status": "良好",
-          "publishtime": "2026/12/30 19:00:00",
-          "label": "古亭 (6)"
+          "aqi": "54",
+          "pm25": 14.0,
+          "pm10": "32",
+          "o3": "10",
+          "status": "普通",
+          "publishtime": "2026/12/31 10:00:00",
+          "label": "古亭 (14)"
         }
       },
       {
@@ -135,13 +135,13 @@
         },
         "properties": {
           "name": "松山",
-          "aqi": "55",
-          "pm25": 13.0,
-          "pm10": "13",
-          "o3": "18",
+          "aqi": "57",
+          "pm25": 21.0,
+          "pm10": "32",
+          "o3": "12",
           "status": "普通",
-          "publishtime": "2026/12/30 19:00:00",
-          "label": "松山 (13)"
+          "publishtime": "2026/12/31 10:00:00",
+          "label": "松山 (21)"
         }
       },
       {
@@ -155,13 +155,13 @@
         },
         "properties": {
           "name": "大同",
-          "aqi": "55",
-          "pm25": 4.0,
-          "pm10": "17",
-          "o3": "19",
+          "aqi": "60",
+          "pm25": 21.0,
+          "pm10": "35",
+          "o3": "7",
           "status": "普通",
-          "publishtime": "2026/12/30 19:00:00",
-          "label": "大同 (4)"
+          "publishtime": "2026/12/31 10:00:00",
+          "label": "大同 (21)"
         }
       },
       {
@@ -175,13 +175,13 @@
         },
         "properties": {
           "name": "三重",
-          "aqi": "63",
-          "pm25": 13.0,
-          "pm10": "21",
-          "o3": "6",
+          "aqi": "62",
+          "pm25": 26.0,
+          "pm10": "45",
+          "o3": "7",
           "status": "普通",
-          "publishtime": "2026/12/30 19:00:00",
-          "label": "三重 (13)"
+          "publishtime": "2026/12/31 10:00:00",
+          "label": "三重 (26)"
         }
       },
       {
@@ -195,13 +195,13 @@
         },
         "properties": {
           "name": "永和",
-          "aqi": "55",
-          "pm25": 7.0,
-          "pm10": "6",
-          "o3": "15",
+          "aqi": "67",
+          "pm25": 23.0,
+          "pm10": "36",
+          "o3": "5",
           "status": "普通",
-          "publishtime": "2026/12/30 19:00:00",
-          "label": "永和 (7)"
+          "publishtime": "2026/12/31 10:00:00",
+          "label": "永和 (23)"
         }
       }
     ]
@@ -702,11 +702,11 @@
       "scenarios": {
         "12:00": {
           "summary": {
-            "avgPm25": 5.6,
-            "maxPm25": 10.1,
+            "avgPm25": 15.9,
+            "maxPm25": 23.0,
             "avgHeatIndex": 24.6,
             "maxHeatIndex": 26.0,
-            "avgScore": 21.7,
+            "avgScore": 34.4,
             "riskLevel": "低風險"
           },
           "geojson": {
@@ -734,12 +734,12 @@
                   "startKm": 0,
                   "endKm": 0.1,
                   "midKm": 0.05,
-                  "pm25": 7.7,
+                  "pm25": 16.4,
                   "temp": 25.5,
                   "rh": 73.3,
                   "heatIndex": 26.0,
-                  "score": 27.4,
-                  "riskLevel": "低風險"
+                  "score": 38.0,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -800,12 +800,12 @@
                   "startKm": 0.1,
                   "endKm": 0.2,
                   "midKm": 0.15,
-                  "pm25": 7.7,
+                  "pm25": 16.4,
                   "temp": 25.5,
                   "rh": 72.9,
                   "heatIndex": 26.0,
-                  "score": 27.4,
-                  "riskLevel": "低風險"
+                  "score": 38.0,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -858,12 +858,12 @@
                   "startKm": 0.2,
                   "endKm": 0.3,
                   "midKm": 0.25,
-                  "pm25": 7.7,
+                  "pm25": 16.4,
                   "temp": 25.5,
                   "rh": 71.8,
                   "heatIndex": 26.0,
-                  "score": 27.4,
-                  "riskLevel": "低風險"
+                  "score": 38.0,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -912,12 +912,12 @@
                   "startKm": 0.3,
                   "endKm": 0.4,
                   "midKm": 0.35,
-                  "pm25": 7.6,
+                  "pm25": 16.3,
                   "temp": 25.4,
                   "rh": 69.8,
                   "heatIndex": 25.8,
-                  "score": 26.8,
-                  "riskLevel": "低風險"
+                  "score": 37.5,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -958,12 +958,12 @@
                   "startKm": 0.4,
                   "endKm": 0.5,
                   "midKm": 0.45,
-                  "pm25": 7.6,
+                  "pm25": 16.1,
                   "temp": 25.4,
                   "rh": 68.5,
                   "heatIndex": 25.8,
-                  "score": 26.8,
-                  "riskLevel": "低風險"
+                  "score": 37.2,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -992,12 +992,12 @@
                   "startKm": 0.5,
                   "endKm": 0.6,
                   "midKm": 0.55,
-                  "pm25": 7.6,
+                  "pm25": 16.1,
                   "temp": 25.3,
                   "rh": 68.6,
                   "heatIndex": 25.7,
-                  "score": 26.6,
-                  "riskLevel": "低風險"
+                  "score": 37.0,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -1038,12 +1038,12 @@
                   "startKm": 0.6,
                   "endKm": 0.7,
                   "midKm": 0.65,
-                  "pm25": 7.5,
+                  "pm25": 16.0,
                   "temp": 25.4,
                   "rh": 66.7,
                   "heatIndex": 25.7,
-                  "score": 26.5,
-                  "riskLevel": "低風險"
+                  "score": 36.9,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -1084,12 +1084,12 @@
                   "startKm": 0.7,
                   "endKm": 0.8,
                   "midKm": 0.75,
-                  "pm25": 7.3,
+                  "pm25": 15.6,
                   "temp": 25.4,
                   "rh": 64.4,
                   "heatIndex": 25.7,
-                  "score": 26.2,
-                  "riskLevel": "低風險"
+                  "score": 36.4,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -1142,12 +1142,12 @@
                   "startKm": 0.8,
                   "endKm": 0.9,
                   "midKm": 0.85,
-                  "pm25": 7.4,
+                  "pm25": 15.7,
                   "temp": 25.4,
                   "rh": 64.5,
                   "heatIndex": 25.7,
-                  "score": 26.4,
-                  "riskLevel": "低風險"
+                  "score": 36.5,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -1192,12 +1192,12 @@
                   "startKm": 0.9,
                   "endKm": 1,
                   "midKm": 0.95,
-                  "pm25": 7.3,
+                  "pm25": 15.5,
                   "temp": 25.4,
                   "rh": 63.3,
                   "heatIndex": 25.6,
-                  "score": 26.0,
-                  "riskLevel": "低風險"
+                  "score": 36.0,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -1226,12 +1226,12 @@
                   "startKm": 1,
                   "endKm": 1.1,
                   "midKm": 1.05,
-                  "pm25": 7.7,
+                  "pm25": 16.5,
                   "temp": 25.4,
                   "rh": 66.0,
                   "heatIndex": 25.7,
-                  "score": 26.7,
-                  "riskLevel": "低風險"
+                  "score": 37.5,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -1264,12 +1264,12 @@
                   "startKm": 1.1,
                   "endKm": 1.2,
                   "midKm": 1.15,
-                  "pm25": 8.1,
+                  "pm25": 17.5,
                   "temp": 25.3,
                   "rh": 72.0,
                   "heatIndex": 25.8,
-                  "score": 27.5,
-                  "riskLevel": "低風險"
+                  "score": 38.9,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -1338,12 +1338,12 @@
                   "startKm": 1.2,
                   "endKm": 1.3,
                   "midKm": 1.25,
-                  "pm25": 8.4,
+                  "pm25": 18.1,
                   "temp": 25.3,
                   "rh": 71.4,
                   "heatIndex": 25.7,
-                  "score": 27.6,
-                  "riskLevel": "低風險"
+                  "score": 39.4,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -1432,12 +1432,12 @@
                   "startKm": 1.3,
                   "endKm": 1.4,
                   "midKm": 1.35,
-                  "pm25": 8.8,
+                  "pm25": 19.1,
                   "temp": 25.3,
                   "rh": 72.6,
                   "heatIndex": 25.8,
-                  "score": 28.3,
-                  "riskLevel": "低風險"
+                  "score": 40.9,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -1490,12 +1490,12 @@
                   "startKm": 1.4,
                   "endKm": 1.5,
                   "midKm": 1.45,
-                  "pm25": 8.5,
+                  "pm25": 19.9,
                   "temp": 25.3,
                   "rh": 71.1,
                   "heatIndex": 25.7,
-                  "score": 27.7,
-                  "riskLevel": "低風險"
+                  "score": 41.6,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -1524,12 +1524,12 @@
                   "startKm": 1.5,
                   "endKm": 1.6,
                   "midKm": 1.55,
-                  "pm25": 9.6,
+                  "pm25": 23.0,
                   "temp": 25.2,
                   "rh": 72.2,
                   "heatIndex": 25.7,
-                  "score": 29.1,
-                  "riskLevel": "低風險"
+                  "score": 45.4,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -1562,12 +1562,12 @@
                   "startKm": 1.6,
                   "endKm": 1.7,
                   "midKm": 1.65,
-                  "pm25": 10.1,
+                  "pm25": 22.9,
                   "temp": 25.2,
                   "rh": 73.2,
                   "heatIndex": 25.7,
-                  "score": 29.7,
-                  "riskLevel": "低風險"
+                  "score": 45.3,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -1600,12 +1600,12 @@
                   "startKm": 1.7,
                   "endKm": 1.8,
                   "midKm": 1.75,
-                  "pm25": 8.7,
+                  "pm25": 20.8,
                   "temp": 25.1,
                   "rh": 76.3,
                   "heatIndex": 25.7,
-                  "score": 28.0,
-                  "riskLevel": "低風險"
+                  "score": 42.7,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -1682,12 +1682,12 @@
                   "startKm": 1.8,
                   "endKm": 1.9,
                   "midKm": 1.85,
-                  "pm25": 8.5,
+                  "pm25": 20.8,
                   "temp": 25.1,
                   "rh": 76.5,
                   "heatIndex": 25.7,
-                  "score": 27.7,
-                  "riskLevel": "低風險"
+                  "score": 42.7,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -1744,12 +1744,12 @@
                   "startKm": 1.9,
                   "endKm": 2,
                   "midKm": 1.95,
-                  "pm25": 8.1,
+                  "pm25": 19.9,
                   "temp": 25.0,
                   "rh": 77.4,
                   "heatIndex": 25.6,
-                  "score": 27.0,
-                  "riskLevel": "低風險"
+                  "score": 41.4,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -1774,12 +1774,12 @@
                   "startKm": 2,
                   "endKm": 2.1,
                   "midKm": 2.05,
-                  "pm25": 7.5,
+                  "pm25": 19.1,
                   "temp": 25.1,
                   "rh": 78.1,
                   "heatIndex": 25.7,
-                  "score": 26.5,
-                  "riskLevel": "低風險"
+                  "score": 40.7,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -1816,12 +1816,12 @@
                   "startKm": 2.1,
                   "endKm": 2.2,
                   "midKm": 2.15,
-                  "pm25": 7.4,
+                  "pm25": 19.1,
                   "temp": 25.1,
                   "rh": 78.0,
                   "heatIndex": 25.7,
-                  "score": 26.4,
-                  "riskLevel": "低風險"
+                  "score": 40.7,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -1854,12 +1854,12 @@
                   "startKm": 2.2,
                   "endKm": 2.3,
                   "midKm": 2.25,
-                  "pm25": 6.8,
+                  "pm25": 18.2,
                   "temp": 25.0,
                   "rh": 78.7,
                   "heatIndex": 25.6,
-                  "score": 25.4,
-                  "riskLevel": "低風險"
+                  "score": 39.3,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -1916,12 +1916,12 @@
                   "startKm": 2.3,
                   "endKm": 2.4,
                   "midKm": 2.35,
-                  "pm25": 6.7,
+                  "pm25": 18.1,
                   "temp": 25.0,
                   "rh": 78.9,
                   "heatIndex": 25.6,
-                  "score": 25.3,
-                  "riskLevel": "低風險"
+                  "score": 39.2,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -1946,12 +1946,12 @@
                   "startKm": 2.4,
                   "endKm": 2.5,
                   "midKm": 2.45,
-                  "pm25": 6.2,
+                  "pm25": 17.5,
                   "temp": 24.9,
                   "rh": 79.8,
                   "heatIndex": 25.5,
-                  "score": 24.5,
-                  "riskLevel": "低風險"
+                  "score": 38.3,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -1992,12 +1992,12 @@
                   "startKm": 2.5,
                   "endKm": 2.6,
                   "midKm": 2.55,
-                  "pm25": 6.0,
+                  "pm25": 17.3,
                   "temp": 24.9,
                   "rh": 80.1,
                   "heatIndex": 25.5,
-                  "score": 24.2,
-                  "riskLevel": "低風險"
+                  "score": 38.0,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -2030,12 +2030,12 @@
                   "startKm": 2.6,
                   "endKm": 2.7,
                   "midKm": 2.65,
-                  "pm25": 5.4,
+                  "pm25": 16.5,
                   "temp": 24.3,
                   "rh": 80.4,
                   "heatIndex": 24.9,
-                  "score": 22.1,
-                  "riskLevel": "低風險"
+                  "score": 35.7,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -2064,12 +2064,12 @@
                   "startKm": 2.7,
                   "endKm": 2.8,
                   "midKm": 2.75,
-                  "pm25": 5.2,
+                  "pm25": 16.2,
                   "temp": 24.3,
                   "rh": 81.0,
                   "heatIndex": 24.9,
-                  "score": 21.9,
-                  "riskLevel": "低風險"
+                  "score": 35.3,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -2098,11 +2098,11 @@
                   "startKm": 2.8,
                   "endKm": 2.9,
                   "midKm": 2.85,
-                  "pm25": 5.0,
+                  "pm25": 15.8,
                   "temp": 24.2,
                   "rh": 81.4,
                   "heatIndex": 24.8,
-                  "score": 21.4,
+                  "score": 34.6,
                   "riskLevel": "低風險"
                 }
               },
@@ -2132,11 +2132,11 @@
                   "startKm": 2.9,
                   "endKm": 3,
                   "midKm": 2.95,
-                  "pm25": 4.9,
+                  "pm25": 15.7,
                   "temp": 24.1,
                   "rh": 81.5,
                   "heatIndex": 24.7,
-                  "score": 21.1,
+                  "score": 34.3,
                   "riskLevel": "低風險"
                 }
               },
@@ -2178,11 +2178,11 @@
                   "startKm": 3,
                   "endKm": 3.1,
                   "midKm": 3.05,
-                  "pm25": 4.6,
+                  "pm25": 15.2,
                   "temp": 24.0,
                   "rh": 81.3,
                   "heatIndex": 24.6,
-                  "score": 20.5,
+                  "score": 33.4,
                   "riskLevel": "低風險"
                 }
               },
@@ -2220,11 +2220,11 @@
                   "startKm": 3.1,
                   "endKm": 3.2,
                   "midKm": 3.15,
-                  "pm25": 4.5,
+                  "pm25": 15.0,
                   "temp": 24.0,
                   "rh": 81.5,
                   "heatIndex": 24.6,
-                  "score": 20.4,
+                  "score": 33.2,
                   "riskLevel": "低風險"
                 }
               },
@@ -2262,11 +2262,11 @@
                   "startKm": 3.2,
                   "endKm": 3.3,
                   "midKm": 3.25,
-                  "pm25": 4.1,
+                  "pm25": 14.6,
                   "temp": 23.7,
                   "rh": 80.5,
                   "heatIndex": 24.2,
-                  "score": 19.0,
+                  "score": 31.8,
                   "riskLevel": "低風險"
                 }
               },
@@ -2308,11 +2308,11 @@
                   "startKm": 3.3,
                   "endKm": 3.4,
                   "midKm": 3.35,
-                  "pm25": 4.0,
+                  "pm25": 14.4,
                   "temp": 23.6,
                   "rh": 78.6,
                   "heatIndex": 24.1,
-                  "score": 18.6,
+                  "score": 31.3,
                   "riskLevel": "低風險"
                 }
               },
@@ -2354,11 +2354,11 @@
                   "startKm": 3.4,
                   "endKm": 3.5,
                   "midKm": 3.45,
-                  "pm25": 3.9,
+                  "pm25": 14.3,
                   "temp": 23.4,
                   "rh": 76.7,
                   "heatIndex": 23.8,
-                  "score": 17.8,
+                  "score": 30.5,
                   "riskLevel": "低風險"
                 }
               },
@@ -2420,11 +2420,11 @@
                   "startKm": 3.5,
                   "endKm": 3.6,
                   "midKm": 3.55,
-                  "pm25": 3.7,
+                  "pm25": 14.1,
                   "temp": 22.9,
                   "rh": 70.8,
                   "heatIndex": 23.1,
-                  "score": 16.0,
+                  "score": 28.7,
                   "riskLevel": "低風險"
                 }
               },
@@ -2466,11 +2466,11 @@
                   "startKm": 3.6,
                   "endKm": 3.7,
                   "midKm": 3.65,
-                  "pm25": 3.5,
+                  "pm25": 13.8,
                   "temp": 22.5,
                   "rh": 66.6,
                   "heatIndex": 22.5,
-                  "score": 14.4,
+                  "score": 27.0,
                   "riskLevel": "低風險"
                 }
               },
@@ -2528,11 +2528,11 @@
                   "startKm": 3.7,
                   "endKm": 3.8,
                   "midKm": 3.75,
-                  "pm25": 3.2,
+                  "pm25": 13.5,
                   "temp": 22.2,
                   "rh": 64.1,
                   "heatIndex": 22.1,
-                  "score": 13.1,
+                  "score": 25.7,
                   "riskLevel": "低風險"
                 }
               },
@@ -2590,11 +2590,11 @@
                   "startKm": 3.8,
                   "endKm": 3.9,
                   "midKm": 3.85,
-                  "pm25": 2.8,
+                  "pm25": 13.2,
                   "temp": 21.9,
                   "rh": 60.6,
                   "heatIndex": 21.7,
-                  "score": 11.7,
+                  "score": 24.5,
                   "riskLevel": "低風險"
                 }
               },
@@ -2628,11 +2628,11 @@
                   "startKm": 3.9,
                   "endKm": 4,
                   "midKm": 3.95,
-                  "pm25": 2.6,
+                  "pm25": 13.0,
                   "temp": 21.9,
                   "rh": 60.2,
                   "heatIndex": 21.7,
-                  "score": 11.5,
+                  "score": 24.2,
                   "riskLevel": "低風險"
                 }
               },
@@ -2674,11 +2674,11 @@
                   "startKm": 4,
                   "endKm": 4.1,
                   "midKm": 4.05,
-                  "pm25": 2.4,
+                  "pm25": 12.7,
                   "temp": 22.0,
                   "rh": 61.1,
                   "heatIndex": 21.9,
-                  "score": 11.7,
+                  "score": 24.3,
                   "riskLevel": "低風險"
                 }
               },
@@ -2716,11 +2716,11 @@
                   "startKm": 4.1,
                   "endKm": 4.2,
                   "midKm": 4.15,
-                  "pm25": 2.1,
+                  "pm25": 12.5,
                   "temp": 22.1,
                   "rh": 62.5,
                   "heatIndex": 22.0,
-                  "score": 11.6,
+                  "score": 24.3,
                   "riskLevel": "低風險"
                 }
               },
@@ -2762,11 +2762,11 @@
                   "startKm": 4.2,
                   "endKm": 4.3,
                   "midKm": 4.25,
-                  "pm25": 1.7,
+                  "pm25": 12.2,
                   "temp": 22.4,
                   "rh": 65.6,
                   "heatIndex": 22.4,
-                  "score": 12.0,
+                  "score": 24.8,
                   "riskLevel": "低風險"
                 }
               },
@@ -2804,11 +2804,11 @@
                   "startKm": 4.3,
                   "endKm": 4.4,
                   "midKm": 4.35,
-                  "pm25": 1.3,
+                  "pm25": 11.9,
                   "temp": 22.7,
                   "rh": 67.7,
                   "heatIndex": 22.8,
-                  "score": 12.4,
+                  "score": 25.3,
                   "riskLevel": "低風險"
                 }
               },
@@ -2846,11 +2846,11 @@
                   "startKm": 4.4,
                   "endKm": 4.5,
                   "midKm": 4.45,
-                  "pm25": 1.2,
+                  "pm25": 11.8,
                   "temp": 22.8,
                   "rh": 68.6,
                   "heatIndex": 22.9,
-                  "score": 12.5,
+                  "score": 25.4,
                   "riskLevel": "低風險"
                 }
               },
@@ -2904,11 +2904,11 @@
                   "startKm": 4.5,
                   "endKm": 4.6,
                   "midKm": 4.55,
-                  "pm25": 1.0,
+                  "pm25": 11.6,
                   "temp": 23.0,
                   "rh": 70.3,
                   "heatIndex": 23.2,
-                  "score": 12.9,
+                  "score": 25.9,
                   "riskLevel": "低風險"
                 }
               },
@@ -2954,11 +2954,11 @@
                   "startKm": 4.6,
                   "endKm": 4.7,
                   "midKm": 4.65,
-                  "pm25": 1.0,
+                  "pm25": 11.6,
                   "temp": 23.1,
                   "rh": 71.1,
                   "heatIndex": 23.3,
-                  "score": 13.1,
+                  "score": 26.1,
                   "riskLevel": "低風險"
                 }
               },
@@ -2992,11 +2992,11 @@
                   "startKm": 4.7,
                   "endKm": 4.8,
                   "midKm": 4.75,
-                  "pm25": 1.0,
+                  "pm25": 11.7,
                   "temp": 23.2,
                   "rh": 71.9,
                   "heatIndex": 23.5,
-                  "score": 13.6,
+                  "score": 26.7,
                   "riskLevel": "低風險"
                 }
               },
@@ -3022,11 +3022,11 @@
                   "startKm": 4.8,
                   "endKm": 4.831,
                   "midKm": 4.816,
-                  "pm25": 1.0,
+                  "pm25": 11.7,
                   "temp": 23.3,
                   "rh": 72.3,
                   "heatIndex": 23.6,
-                  "score": 13.8,
+                  "score": 26.9,
                   "riskLevel": "低風險"
                 }
               }
@@ -7715,12 +7715,12 @@
       "scenarios": {
         "12:00": {
           "summary": {
-            "avgPm25": 13.1,
-            "maxPm25": 21.9,
+            "avgPm25": 27.2,
+            "maxPm25": 42.7,
             "avgHeatIndex": 26.3,
             "maxHeatIndex": 28.8,
-            "avgScore": 34.7,
-            "riskLevel": "低風險"
+            "avgScore": 51.8,
+            "riskLevel": "中低"
           },
           "geojson": {
             "type": "FeatureCollection",
@@ -7771,12 +7771,12 @@
                   "startKm": 0,
                   "endKm": 0.1,
                   "midKm": 0.05,
-                  "pm25": 18.3,
+                  "pm25": 33.7,
                   "temp": 27.9,
                   "rh": 53.5,
                   "heatIndex": 28.7,
-                  "score": 46.4,
-                  "riskLevel": "中低"
+                  "score": 65.3,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -7833,12 +7833,12 @@
                   "startKm": 0.1,
                   "endKm": 0.2,
                   "midKm": 0.15,
-                  "pm25": 18.4,
+                  "pm25": 33.9,
                   "temp": 27.9,
                   "rh": 53.5,
                   "heatIndex": 28.7,
-                  "score": 46.6,
-                  "riskLevel": "中低"
+                  "score": 65.5,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -7867,12 +7867,12 @@
                   "startKm": 0.2,
                   "endKm": 0.3,
                   "midKm": 0.25,
-                  "pm25": 19.0,
+                  "pm25": 35.1,
                   "temp": 27.9,
                   "rh": 53.7,
                   "heatIndex": 28.7,
-                  "score": 47.3,
-                  "riskLevel": "中低"
+                  "score": 67.0,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -7913,12 +7913,12 @@
                   "startKm": 0.3,
                   "endKm": 0.4,
                   "midKm": 0.35,
-                  "pm25": 19.4,
+                  "pm25": 36.1,
                   "temp": 27.8,
                   "rh": 53.9,
                   "heatIndex": 28.6,
-                  "score": 47.6,
-                  "riskLevel": "中低"
+                  "score": 68.0,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -7947,12 +7947,12 @@
                   "startKm": 0.4,
                   "endKm": 0.5,
                   "midKm": 0.45,
-                  "pm25": 20.1,
+                  "pm25": 37.8,
                   "temp": 27.7,
                   "rh": 54.2,
                   "heatIndex": 28.5,
-                  "score": 48.2,
-                  "riskLevel": "中低"
+                  "score": 69.8,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -7985,12 +7985,12 @@
                   "startKm": 0.5,
                   "endKm": 0.6,
                   "midKm": 0.55,
-                  "pm25": 20.3,
+                  "pm25": 38.2,
                   "temp": 27.6,
                   "rh": 54.3,
                   "heatIndex": 28.4,
-                  "score": 48.2,
-                  "riskLevel": "中低"
+                  "score": 70.1,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -8035,12 +8035,12 @@
                   "startKm": 0.6,
                   "endKm": 0.7,
                   "midKm": 0.65,
-                  "pm25": 20.8,
+                  "pm25": 39.5,
                   "temp": 27.1,
                   "rh": 59.4,
                   "heatIndex": 28.2,
-                  "score": 48.4,
-                  "riskLevel": "中低"
+                  "score": 71.2,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -8081,12 +8081,12 @@
                   "startKm": 0.7,
                   "endKm": 0.8,
                   "midKm": 0.75,
-                  "pm25": 21.1,
+                  "pm25": 40.3,
                   "temp": 27.0,
                   "rh": 60.3,
                   "heatIndex": 28.1,
-                  "score": 48.5,
-                  "riskLevel": "中低"
+                  "score": 72.0,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -8131,12 +8131,12 @@
                   "startKm": 0.8,
                   "endKm": 0.9,
                   "midKm": 0.85,
-                  "pm25": 21.2,
+                  "pm25": 40.6,
                   "temp": 27.0,
                   "rh": 60.7,
                   "heatIndex": 28.1,
-                  "score": 48.6,
-                  "riskLevel": "中低"
+                  "score": 72.3,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -8177,12 +8177,12 @@
                   "startKm": 0.9,
                   "endKm": 1,
                   "midKm": 0.95,
-                  "pm25": 21.5,
+                  "pm25": 41.4,
                   "temp": 26.9,
                   "rh": 61.6,
                   "heatIndex": 28.1,
-                  "score": 49.0,
-                  "riskLevel": "中低"
+                  "score": 73.3,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -8227,12 +8227,12 @@
                   "startKm": 1,
                   "endKm": 1.1,
                   "midKm": 1.05,
-                  "pm25": 21.8,
+                  "pm25": 42.3,
                   "temp": 26.8,
                   "rh": 62.7,
                   "heatIndex": 28.0,
-                  "score": 49.1,
-                  "riskLevel": "中低"
+                  "score": 74.2,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -8265,12 +8265,12 @@
                   "startKm": 1.1,
                   "endKm": 1.2,
                   "midKm": 1.15,
-                  "pm25": 21.9,
+                  "pm25": 42.7,
                   "temp": 26.7,
                   "rh": 64.4,
                   "heatIndex": 28.0,
-                  "score": 49.3,
-                  "riskLevel": "中低"
+                  "score": 74.7,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -8319,12 +8319,12 @@
                   "startKm": 1.2,
                   "endKm": 1.3,
                   "midKm": 1.25,
-                  "pm25": 21.8,
+                  "pm25": 42.7,
                   "temp": 26.7,
                   "rh": 64.7,
                   "heatIndex": 28.0,
-                  "score": 49.1,
-                  "riskLevel": "中低"
+                  "score": 74.7,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -8385,12 +8385,12 @@
                   "startKm": 1.3,
                   "endKm": 1.4,
                   "midKm": 1.35,
-                  "pm25": 21.6,
+                  "pm25": 42.5,
                   "temp": 26.7,
                   "rh": 66.0,
                   "heatIndex": 28.1,
-                  "score": 49.1,
-                  "riskLevel": "中低"
+                  "score": 74.7,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -8443,12 +8443,12 @@
                   "startKm": 1.4,
                   "endKm": 1.5,
                   "midKm": 1.45,
-                  "pm25": 21.3,
+                  "pm25": 42.1,
                   "temp": 26.7,
                   "rh": 67.5,
                   "heatIndex": 28.2,
-                  "score": 49.0,
-                  "riskLevel": "中低"
+                  "score": 74.4,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -8501,12 +8501,12 @@
                   "startKm": 1.5,
                   "endKm": 1.6,
                   "midKm": 1.55,
-                  "pm25": 20.9,
+                  "pm25": 41.5,
                   "temp": 26.7,
                   "rh": 68.9,
                   "heatIndex": 28.3,
-                  "score": 48.7,
-                  "riskLevel": "中低"
+                  "score": 73.9,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -8559,12 +8559,12 @@
                   "startKm": 1.6,
                   "endKm": 1.7,
                   "midKm": 1.65,
-                  "pm25": 20.3,
+                  "pm25": 40.6,
                   "temp": 26.6,
                   "rh": 72.5,
                   "heatIndex": 27.2,
-                  "score": 45.5,
-                  "riskLevel": "中低"
+                  "score": 70.3,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -8589,12 +8589,12 @@
                   "startKm": 1.7,
                   "endKm": 1.8,
                   "midKm": 1.75,
-                  "pm25": 19.6,
+                  "pm25": 39.5,
                   "temp": 26.6,
                   "rh": 73.8,
                   "heatIndex": 27.2,
-                  "score": 44.7,
-                  "riskLevel": "中低"
+                  "score": 69.0,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -8631,12 +8631,12 @@
                   "startKm": 1.8,
                   "endKm": 1.9,
                   "midKm": 1.85,
-                  "pm25": 19.2,
+                  "pm25": 38.8,
                   "temp": 26.6,
                   "rh": 74.4,
                   "heatIndex": 27.3,
-                  "score": 44.4,
-                  "riskLevel": "中低"
+                  "score": 68.3,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -8673,12 +8673,12 @@
                   "startKm": 1.9,
                   "endKm": 2,
                   "midKm": 1.95,
-                  "pm25": 18.6,
+                  "pm25": 37.8,
                   "temp": 26.7,
                   "rh": 75.2,
                   "heatIndex": 28.7,
-                  "score": 46.8,
-                  "riskLevel": "中低"
+                  "score": 70.3,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -8715,12 +8715,12 @@
                   "startKm": 2,
                   "endKm": 2.1,
                   "midKm": 2.05,
-                  "pm25": 17.9,
+                  "pm25": 36.5,
                   "temp": 26.7,
                   "rh": 75.8,
                   "heatIndex": 28.8,
-                  "score": 46.2,
-                  "riskLevel": "中低"
+                  "score": 68.9,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -8765,12 +8765,12 @@
                   "startKm": 2.1,
                   "endKm": 2.2,
                   "midKm": 2.15,
-                  "pm25": 16.9,
+                  "pm25": 34.8,
                   "temp": 26.7,
                   "rh": 76.5,
                   "heatIndex": 28.8,
-                  "score": 45.0,
-                  "riskLevel": "中低"
+                  "score": 66.8,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -8795,12 +8795,12 @@
                   "startKm": 2.2,
                   "endKm": 2.3,
                   "midKm": 2.25,
-                  "pm25": 15.9,
+                  "pm25": 33.1,
                   "temp": 26.7,
                   "rh": 76.7,
                   "heatIndex": 28.8,
-                  "score": 43.7,
-                  "riskLevel": "中低"
+                  "score": 64.8,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -8837,12 +8837,12 @@
                   "startKm": 2.3,
                   "endKm": 2.4,
                   "midKm": 2.35,
-                  "pm25": 15.6,
+                  "pm25": 32.6,
                   "temp": 26.7,
                   "rh": 76.8,
                   "heatIndex": 28.8,
-                  "score": 43.4,
-                  "riskLevel": "中低"
+                  "score": 64.1,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -8887,12 +8887,12 @@
                   "startKm": 2.4,
                   "endKm": 2.5,
                   "midKm": 2.45,
-                  "pm25": 14.5,
+                  "pm25": 30.7,
                   "temp": 26.7,
                   "rh": 76.8,
                   "heatIndex": 28.8,
-                  "score": 42.0,
-                  "riskLevel": "中低"
+                  "score": 61.8,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -8929,12 +8929,12 @@
                   "startKm": 2.5,
                   "endKm": 2.6,
                   "midKm": 2.55,
-                  "pm25": 13.6,
+                  "pm25": 29.1,
                   "temp": 26.6,
                   "rh": 76.7,
                   "heatIndex": 27.3,
-                  "score": 37.5,
-                  "riskLevel": "中低"
+                  "score": 56.5,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -8983,12 +8983,12 @@
                   "startKm": 2.6,
                   "endKm": 2.7,
                   "midKm": 2.65,
-                  "pm25": 13.0,
+                  "pm25": 28.1,
                   "temp": 26.6,
                   "rh": 76.6,
                   "heatIndex": 27.3,
-                  "score": 36.8,
-                  "riskLevel": "中低"
+                  "score": 55.3,
+                  "riskLevel": "中高"
                 }
               },
               {
@@ -9053,11 +9053,11 @@
                   "startKm": 2.7,
                   "endKm": 2.8,
                   "midKm": 2.75,
-                  "pm25": 12.2,
+                  "pm25": 26.6,
                   "temp": 26.5,
                   "rh": 76.6,
                   "heatIndex": 27.2,
-                  "score": 35.6,
+                  "score": 53.2,
                   "riskLevel": "中低"
                 }
               },
@@ -9095,11 +9095,11 @@
                   "startKm": 2.8,
                   "endKm": 2.9,
                   "midKm": 2.85,
-                  "pm25": 12.0,
+                  "pm25": 26.0,
                   "temp": 26.6,
                   "rh": 76.7,
                   "heatIndex": 27.3,
-                  "score": 35.6,
+                  "score": 52.7,
                   "riskLevel": "中低"
                 }
               },
@@ -9145,11 +9145,11 @@
                   "startKm": 2.9,
                   "endKm": 3,
                   "midKm": 2.95,
-                  "pm25": 11.7,
+                  "pm25": 25.2,
                   "temp": 26.6,
                   "rh": 76.8,
                   "heatIndex": 27.3,
-                  "score": 35.2,
+                  "score": 51.7,
                   "riskLevel": "中低"
                 }
               },
@@ -9195,12 +9195,12 @@
                   "startKm": 3,
                   "endKm": 3.1,
                   "midKm": 3.05,
-                  "pm25": 11.2,
+                  "pm25": 24.3,
                   "temp": 26.4,
                   "rh": 76.8,
                   "heatIndex": 27.1,
-                  "score": 34.2,
-                  "riskLevel": "低風險"
+                  "score": 50.2,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -9233,12 +9233,12 @@
                   "startKm": 3.1,
                   "endKm": 3.2,
                   "midKm": 3.15,
-                  "pm25": 10.8,
+                  "pm25": 24.4,
                   "temp": 26.4,
                   "rh": 76.8,
                   "heatIndex": 27.1,
-                  "score": 33.7,
-                  "riskLevel": "低風險"
+                  "score": 50.3,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -9275,12 +9275,12 @@
                   "startKm": 3.2,
                   "endKm": 3.3,
                   "midKm": 3.25,
-                  "pm25": 10.4,
+                  "pm25": 23.8,
                   "temp": 26.2,
                   "rh": 76.9,
                   "heatIndex": 26.9,
-                  "score": 32.7,
-                  "riskLevel": "低風險"
+                  "score": 49.1,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -9305,12 +9305,12 @@
                   "startKm": 3.3,
                   "endKm": 3.4,
                   "midKm": 3.35,
-                  "pm25": 9.5,
+                  "pm25": 22.4,
                   "temp": 26.0,
                   "rh": 77.3,
                   "heatIndex": 26.7,
-                  "score": 31.2,
-                  "riskLevel": "低風險"
+                  "score": 47.0,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -9379,12 +9379,12 @@
                   "startKm": 3.4,
                   "endKm": 3.5,
                   "midKm": 3.45,
-                  "pm25": 9.4,
+                  "pm25": 22.2,
                   "temp": 25.9,
                   "rh": 77.5,
                   "heatIndex": 26.6,
-                  "score": 30.8,
-                  "riskLevel": "低風險"
+                  "score": 46.5,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -9425,12 +9425,12 @@
                   "startKm": 3.5,
                   "endKm": 3.6,
                   "midKm": 3.55,
-                  "pm25": 9.0,
+                  "pm25": 21.6,
                   "temp": 25.8,
                   "rh": 78.9,
                   "heatIndex": 26.5,
-                  "score": 30.1,
-                  "riskLevel": "低風險"
+                  "score": 45.5,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -9459,12 +9459,12 @@
                   "startKm": 3.6,
                   "endKm": 3.7,
                   "midKm": 3.65,
-                  "pm25": 9.0,
+                  "pm25": 21.3,
                   "temp": 25.8,
                   "rh": 79.1,
                   "heatIndex": 26.5,
-                  "score": 30.1,
-                  "riskLevel": "低風險"
+                  "score": 45.2,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -9493,12 +9493,12 @@
                   "startKm": 3.7,
                   "endKm": 3.8,
                   "midKm": 3.75,
-                  "pm25": 9.0,
+                  "pm25": 21.1,
                   "temp": 25.7,
                   "rh": 79.3,
                   "heatIndex": 26.4,
-                  "score": 29.9,
-                  "riskLevel": "低風險"
+                  "score": 44.7,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -9539,12 +9539,12 @@
                   "startKm": 3.8,
                   "endKm": 3.9,
                   "midKm": 3.85,
-                  "pm25": 10.2,
+                  "pm25": 20.7,
                   "temp": 25.6,
                   "rh": 79.8,
                   "heatIndex": 26.3,
-                  "score": 31.1,
-                  "riskLevel": "低風險"
+                  "score": 44.0,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -9569,12 +9569,12 @@
                   "startKm": 3.9,
                   "endKm": 4,
                   "midKm": 3.95,
-                  "pm25": 9.8,
+                  "pm25": 20.0,
                   "temp": 25.4,
                   "rh": 80.8,
                   "heatIndex": 26.1,
-                  "score": 30.2,
-                  "riskLevel": "低風險"
+                  "score": 42.7,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -9631,12 +9631,12 @@
                   "startKm": 4,
                   "endKm": 4.1,
                   "midKm": 4.05,
-                  "pm25": 9.7,
+                  "pm25": 19.8,
                   "temp": 25.4,
                   "rh": 81.1,
                   "heatIndex": 26.1,
-                  "score": 30.1,
-                  "riskLevel": "低風險"
+                  "score": 42.4,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -9665,12 +9665,12 @@
                   "startKm": 4.1,
                   "endKm": 4.2,
                   "midKm": 4.15,
-                  "pm25": 9.6,
+                  "pm25": 19.7,
                   "temp": 25.4,
                   "rh": 81.4,
                   "heatIndex": 26.1,
-                  "score": 30.0,
-                  "riskLevel": "低風險"
+                  "score": 42.3,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -9707,12 +9707,12 @@
                   "startKm": 4.2,
                   "endKm": 4.3,
                   "midKm": 4.25,
-                  "pm25": 8.9,
+                  "pm25": 18.6,
                   "temp": 25.4,
                   "rh": 82.7,
                   "heatIndex": 26.2,
-                  "score": 29.3,
-                  "riskLevel": "低風險"
+                  "score": 41.2,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -9741,12 +9741,12 @@
                   "startKm": 4.3,
                   "endKm": 4.4,
                   "midKm": 4.35,
-                  "pm25": 8.9,
+                  "pm25": 18.6,
                   "temp": 25.3,
                   "rh": 82.7,
                   "heatIndex": 26.0,
-                  "score": 28.9,
-                  "riskLevel": "低風險"
+                  "score": 40.7,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -9795,12 +9795,12 @@
                   "startKm": 4.4,
                   "endKm": 4.5,
                   "midKm": 4.45,
-                  "pm25": 8.9,
+                  "pm25": 18.7,
                   "temp": 25.3,
                   "rh": 82.6,
                   "heatIndex": 26.0,
-                  "score": 28.9,
-                  "riskLevel": "低風險"
+                  "score": 40.9,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -9825,12 +9825,12 @@
                   "startKm": 4.5,
                   "endKm": 4.6,
                   "midKm": 4.55,
-                  "pm25": 8.8,
+                  "pm25": 18.5,
                   "temp": 25.3,
                   "rh": 83.6,
                   "heatIndex": 26.1,
-                  "score": 29.0,
-                  "riskLevel": "低風險"
+                  "score": 40.8,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -9871,12 +9871,12 @@
                   "startKm": 4.6,
                   "endKm": 4.7,
                   "midKm": 4.65,
-                  "pm25": 8.8,
+                  "pm25": 18.5,
                   "temp": 25.4,
                   "rh": 83.8,
                   "heatIndex": 26.2,
-                  "score": 29.2,
-                  "riskLevel": "低風險"
+                  "score": 41.1,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -9925,12 +9925,12 @@
                   "startKm": 4.7,
                   "endKm": 4.8,
                   "midKm": 4.75,
-                  "pm25": 8.7,
+                  "pm25": 18.5,
                   "temp": 25.4,
                   "rh": 84.1,
                   "heatIndex": 26.2,
-                  "score": 29.1,
-                  "riskLevel": "低風險"
+                  "score": 41.1,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -9983,12 +9983,12 @@
                   "startKm": 4.8,
                   "endKm": 4.9,
                   "midKm": 4.85,
-                  "pm25": 8.7,
+                  "pm25": 18.6,
                   "temp": 25.3,
                   "rh": 83.8,
                   "heatIndex": 26.1,
-                  "score": 28.9,
-                  "riskLevel": "低風險"
+                  "score": 41.0,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -10029,12 +10029,12 @@
                   "startKm": 4.9,
                   "endKm": 5,
                   "midKm": 4.95,
-                  "pm25": 8.7,
+                  "pm25": 18.8,
                   "temp": 25.1,
                   "rh": 82.5,
                   "heatIndex": 25.8,
-                  "score": 28.2,
-                  "riskLevel": "低風險"
+                  "score": 40.5,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -10059,12 +10059,12 @@
                   "startKm": 5,
                   "endKm": 5.1,
                   "midKm": 5.05,
-                  "pm25": 8.7,
+                  "pm25": 18.9,
                   "temp": 25.0,
                   "rh": 82.0,
                   "heatIndex": 25.7,
-                  "score": 28.0,
-                  "riskLevel": "低風險"
+                  "score": 40.4,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -10113,12 +10113,12 @@
                   "startKm": 5.1,
                   "endKm": 5.2,
                   "midKm": 5.15,
-                  "pm25": 8.7,
+                  "pm25": 19.0,
                   "temp": 24.9,
                   "rh": 81.4,
                   "heatIndex": 25.6,
-                  "score": 27.7,
-                  "riskLevel": "低風險"
+                  "score": 40.3,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -10147,12 +10147,12 @@
                   "startKm": 5.2,
                   "endKm": 5.3,
                   "midKm": 5.25,
-                  "pm25": 8.7,
+                  "pm25": 19.1,
                   "temp": 24.5,
                   "rh": 79.7,
                   "heatIndex": 25.1,
-                  "score": 26.6,
-                  "riskLevel": "低風險"
+                  "score": 39.3,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -10181,12 +10181,12 @@
                   "startKm": 5.3,
                   "endKm": 5.4,
                   "midKm": 5.35,
-                  "pm25": 7.0,
+                  "pm25": 19.2,
                   "temp": 24.3,
                   "rh": 78.8,
                   "heatIndex": 24.8,
-                  "score": 23.9,
-                  "riskLevel": "低風險"
+                  "score": 38.8,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -10215,12 +10215,12 @@
                   "startKm": 5.4,
                   "endKm": 5.5,
                   "midKm": 5.45,
-                  "pm25": 8.7,
+                  "pm25": 19.3,
                   "temp": 24.1,
                   "rh": 77.8,
                   "heatIndex": 24.6,
-                  "score": 25.5,
-                  "riskLevel": "低風險"
+                  "score": 38.4,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -10265,12 +10265,12 @@
                   "startKm": 5.5,
                   "endKm": 5.6,
                   "midKm": 5.55,
-                  "pm25": 8.8,
+                  "pm25": 19.4,
                   "temp": 23.9,
                   "rh": 76.7,
                   "heatIndex": 24.3,
-                  "score": 24.9,
-                  "riskLevel": "低風險"
+                  "score": 37.9,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -10319,12 +10319,12 @@
                   "startKm": 5.6,
                   "endKm": 5.7,
                   "midKm": 5.65,
-                  "pm25": 8.8,
+                  "pm25": 19.5,
                   "temp": 23.6,
                   "rh": 75.3,
                   "heatIndex": 24.0,
-                  "score": 24.3,
-                  "riskLevel": "低風險"
+                  "score": 37.3,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -10353,12 +10353,12 @@
                   "startKm": 5.7,
                   "endKm": 5.8,
                   "midKm": 5.75,
-                  "pm25": 8.8,
+                  "pm25": 19.6,
                   "temp": 23.3,
                   "rh": 74.1,
                   "heatIndex": 23.6,
-                  "score": 23.4,
-                  "riskLevel": "低風險"
+                  "score": 36.6,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -10395,12 +10395,12 @@
                   "startKm": 5.8,
                   "endKm": 5.9,
                   "midKm": 5.85,
-                  "pm25": 8.8,
+                  "pm25": 19.6,
                   "temp": 22.7,
                   "rh": 71.7,
                   "heatIndex": 22.9,
-                  "score": 21.8,
-                  "riskLevel": "低風險"
+                  "score": 35.0,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -10437,11 +10437,11 @@
                   "startKm": 5.9,
                   "endKm": 6,
                   "midKm": 5.95,
-                  "pm25": 8.8,
+                  "pm25": 19.7,
                   "temp": 22.0,
                   "rh": 68.6,
                   "heatIndex": 22.0,
-                  "score": 19.8,
+                  "score": 33.1,
                   "riskLevel": "低風險"
                 }
               },
@@ -10499,11 +10499,11 @@
                   "startKm": 6,
                   "endKm": 6.1,
                   "midKm": 6.05,
-                  "pm25": 8.7,
+                  "pm25": 19.6,
                   "temp": 21.9,
                   "rh": 68.0,
                   "heatIndex": 21.9,
-                  "score": 19.4,
+                  "score": 32.7,
                   "riskLevel": "低風險"
                 }
               },
@@ -10537,11 +10537,11 @@
                   "startKm": 6.1,
                   "endKm": 6.2,
                   "midKm": 6.15,
-                  "pm25": 8.8,
+                  "pm25": 19.7,
                   "temp": 21.8,
                   "rh": 67.7,
                   "heatIndex": 21.8,
-                  "score": 19.3,
+                  "score": 32.6,
                   "riskLevel": "低風險"
                 }
               },
@@ -10579,11 +10579,11 @@
                   "startKm": 6.2,
                   "endKm": 6.3,
                   "midKm": 6.25,
-                  "pm25": 8.7,
+                  "pm25": 19.7,
                   "temp": 21.5,
                   "rh": 66.2,
                   "heatIndex": 21.4,
-                  "score": 18.3,
+                  "score": 31.7,
                   "riskLevel": "低風險"
                 }
               },
@@ -10621,11 +10621,11 @@
                   "startKm": 6.3,
                   "endKm": 6.4,
                   "midKm": 6.35,
-                  "pm25": 8.7,
+                  "pm25": 19.9,
                   "temp": 21.2,
                   "rh": 64.8,
                   "heatIndex": 21.1,
-                  "score": 17.6,
+                  "score": 31.3,
                   "riskLevel": "低風險"
                 }
               },
@@ -10655,11 +10655,11 @@
                   "startKm": 6.4,
                   "endKm": 6.5,
                   "midKm": 6.45,
-                  "pm25": 8.8,
+                  "pm25": 20.0,
                   "temp": 21.8,
                   "rh": 67.9,
                   "heatIndex": 21.8,
-                  "score": 19.3,
+                  "score": 33.0,
                   "riskLevel": "低風險"
                 }
               },
@@ -10689,11 +10689,11 @@
                   "startKm": 6.5,
                   "endKm": 6.6,
                   "midKm": 6.55,
-                  "pm25": 8.8,
+                  "pm25": 20.1,
                   "temp": 21.9,
                   "rh": 68.6,
                   "heatIndex": 21.9,
-                  "score": 19.5,
+                  "score": 33.3,
                   "riskLevel": "低風險"
                 }
               },
@@ -10723,11 +10723,11 @@
                   "startKm": 6.6,
                   "endKm": 6.7,
                   "midKm": 6.65,
-                  "pm25": 8.9,
+                  "pm25": 20.3,
                   "temp": 22.3,
                   "rh": 70.4,
                   "heatIndex": 22.4,
-                  "score": 20.8,
+                  "score": 34.7,
                   "riskLevel": "低風險"
                 }
               },
@@ -10761,12 +10761,12 @@
                   "startKm": 6.7,
                   "endKm": 6.8,
                   "midKm": 6.75,
-                  "pm25": 9.0,
+                  "pm25": 20.7,
                   "temp": 23.6,
                   "rh": 77.5,
                   "heatIndex": 24.0,
-                  "score": 24.5,
-                  "riskLevel": "低風險"
+                  "score": 38.8,
+                  "riskLevel": "中低"
                 }
               },
               {
@@ -10807,12 +10807,12 @@
                   "startKm": 6.8,
                   "endKm": 6.9,
                   "midKm": 6.85,
-                  "pm25": 9.1,
+                  "pm25": 20.8,
                   "temp": 23.9,
                   "rh": 78.9,
                   "heatIndex": 24.4,
-                  "score": 25.5,
-                  "riskLevel": "低風險"
+                  "score": 39.8,
+                  "riskLevel": "中低"
                 }
               }
             ]
